@@ -2,13 +2,14 @@ name: Build umeAI Android APK
 
 on:
  workflow_dispatch:
- branch_protection_rule: push:
-branches: [ main ]
+ branch_protection_rule:
+ push:
+  branches: [ main ]
 
 jobs:
-build-apk:
-runs-on: ubuntu-latest
-steps:
+  build-apk:
+   runs-on: ubuntu-latest
+ steps:
   - name: Checkout repository
     uses: actions/checkout@v4
 
