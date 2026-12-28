@@ -1,0 +1,1940 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="umeAI">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="theme-color" content="#14b8a6">
+    <link id="pwaManifestLink" rel="manifest">
+    <title>umeAI — Bước vào câu chuyện của riêng bạn</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Be Vietnam Pro"', 'system-ui', 'sans-serif'],
+                    },
+                    colors: {
+                        mint: {
+                            50: '#eefbf8',
+                            100: '#e6f8f5',
+                            200: '#c3efe6',
+                            400: '#2dd4bf',
+                            500: '#14b8a6',
+                            600: '#0d9488',
+                            700: '#0f766e',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        ::-webkit-scrollbar { width: 5px; height: 5px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(20, 184, 166, 0.28); border-radius: 9999px; }
+        ::-webkit-scrollbar-thumb:hover { background: rgba(20, 184, 166, 0.55); }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .anim-fade-up { animation: fadeUp 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+
+        @keyframes pulseDot {
+            0%, 80%, 100% { transform: scale(0.6); opacity: 0.4; }
+            40% { transform: scale(1); opacity: 1; }
+        }
+        .dot-1 { animation: pulseDot 1.3s infinite ease-in-out both; animation-delay: -0.32s; }
+        .dot-2 { animation: pulseDot 1.3s infinite ease-in-out both; animation-delay: -0.16s; }
+        .dot-3 { animation: pulseDot 1.3s infinite ease-in-out both; }
+
+        .ume-card:hover .ume-card-img { transform: scale(1.05); }
+        .ume-card-img { transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1); }
+
+        .hero-card { transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.45s ease; }
+        .hero-fan:hover .hero-card-left { transform: rotate(-12deg) translate(-12px, 6px); }
+        .hero-fan:hover .hero-card-right { transform: rotate(12deg) translate(12px, 6px); }
+        .hero-fan:hover .hero-card-center { transform: translateY(-6px) scale(1.03); }
+
+        .hero-banner-light {
+            background: linear-gradient(125deg, #eefbf8 0%, #f7fdfc 48%, #ffffff 100%);
+        }
+        .dark .hero-banner-light {
+            background: linear-gradient(125deg, #0d2220 0%, #0f172a 55%, #090d16 100%);
+        }
+
+        @keyframes shimmerSweep {
+            0% { transform: translateX(-100%) skewX(-18deg); }
+            100% { transform: translateX(220%) skewX(-18deg); }
+        }
+        .ai-shimmer::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.08) 45%, rgba(45,212,191,0.14) 55%, transparent 100%);
+            animation: shimmerSweep 2.4s infinite ease-in-out;
+            pointer-events: none;
+        }
+
+        html, body {
+            height: 100dvh;
+            -webkit-tap-highlight-color: transparent;
+            overscroll-behavior-y: none;
+        }
+        .safe-pb { padding-bottom: max(0.75rem, env(safe-area-inset-bottom)); }
+        .safe-pt { padding-top: env(safe-area-inset-top); }
+        @media (max-width: 640px) {
+            input, textarea, select { font-size: 16px !important; }
+        }
+    </style>
+</head>
+<body class="bg-[#fafcfb] dark:bg-[#090d16] text-[#111827] dark:text-zinc-100 font-sans antialiased h-[100dvh] w-screen overflow-hidden transition-colors duration-300">
+    <div class="flex h-full w-full overflow-hidden">
+        <!-- DESKTOP LEFT SIDEBAR -->
+        <aside class="hidden lg:flex flex-col w-[220px] shrink-0 h-full bg-white dark:bg-[#0f141f] border-r border-zinc-200/80 dark:border-white/10 justify-between">
+            <div class="p-4 space-y-3">
+                <button onclick="switchView('discover')" class="w-full flex items-center gap-2.5 px-2 py-1.5 cursor-pointer">
+                    <span class="w-8 h-8 rounded-xl bg-gradient-to-br from-mint-400 to-mint-600 flex items-center justify-center text-white shadow-sm shadow-mint-500/30">
+                        <i data-lucide="sparkles" class="w-4 h-4"></i>
+                    </span>
+                    <span class="font-extrabold text-lg tracking-tight">ume<span class="text-mint-500">AI</span></span>
+                    <span id="appBadge" class="hidden text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-mint-100 text-mint-700 dark:bg-mint-500/20 dark:text-mint-300">APP</span>
+                </button>
+
+                <button onclick="openCreateModal()" class="w-full flex items-center gap-2 px-4 py-2.5 rounded-full bg-zinc-100 hover:bg-zinc-200/80 dark:bg-white/10 dark:hover:bg-white/15 text-[13px] font-semibold transition cursor-pointer">
+                    <i data-lucide="plus" class="w-4 h-4"></i>
+                    <span>Tạo nhân vật</span>
+                </button>
+
+                <nav class="space-y-1 pt-1">
+                    <button data-nav="discover" onclick="switchView('discover')" class="nav-btn w-full flex items-center gap-2.5 px-4 py-2.5 rounded-full text-[13px] font-semibold transition cursor-pointer">
+                        <i data-lucide="compass" class="w-4 h-4"></i>
+                        <span>Khám phá</span>
+                    </button>
+                    <button data-nav="stories" onclick="switchView('stories')" class="nav-btn w-full flex items-center gap-2.5 px-4 py-2.5 rounded-full text-[13px] font-medium transition cursor-pointer">
+                        <i data-lucide="book-open" class="w-4 h-4"></i>
+                        <span>Ngoại truyện</span>
+                    </button>
+                </nav>
+
+                <div class="px-3 pt-3 text-[11px] leading-relaxed text-zinc-400 dark:text-zinc-500">
+                    Lưu lịch sử & ảnh đã ghim tự động
+                    <span class="block mt-1 text-mint-600 dark:text-mint-400 font-medium">
+                        AI đã tích hợp sẵn — Dùng ngay
+                    </span>
+                </div>
+            </div>
+
+            <div class="p-3.5 border-t border-zinc-100 dark:border-white/8 flex items-center justify-between">
+                <button onclick="openSettingsModal()" title="Trạng thái AI" class="w-8 h-8 rounded-full bg-mint-500 hover:bg-mint-600 text-white flex items-center justify-center shadow-sm shadow-mint-500/30 transition cursor-pointer relative">
+                    <i data-lucide="sparkles" class="w-4 h-4"></i>
+                    <span id="apiDot" class="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-400 border-2 border-white dark:border-[#0f141f]"></span>
+                </button>
+                <button onclick="exportUmeBackup()" title="Sao lưu JSON" class="w-8 h-8 rounded-full hover:bg-zinc-100 dark:hover:bg-white/10 text-zinc-500 dark:text-zinc-400 flex items-center justify-center transition cursor-pointer">
+                    <i data-lucide="file-down" class="w-4 h-4"></i>
+                </button>
+                <button onclick="toggleTheme()" title="Đổi giao diện Sáng / Tối" class="w-8 h-8 rounded-full hover:bg-zinc-100 dark:hover:bg-white/10 text-zinc-500 dark:text-zinc-400 flex items-center justify-center transition cursor-pointer">
+                    <i id="themeIcon" data-lucide="sun" class="w-4 h-4"></i>
+                </button>
+                <button onclick="switchView('stories')" title="Lịch sử trò chuyện" class="w-8 h-8 rounded-full hover:bg-zinc-100 dark:hover:bg-white/10 text-zinc-500 dark:text-zinc-400 flex items-center justify-center transition cursor-pointer">
+                    <i data-lucide="history" class="w-4 h-4"></i>
+                </button>
+            </div>
+        </aside>
+
+        <!-- MAIN WORKSPACE -->
+        <main class="flex-1 flex flex-col h-full min-w-0 relative overflow-hidden">
+            <!-- MOBILE TOP BAR -->
+            <header class="lg:hidden shrink-0 h-14 px-4 flex items-center justify-between bg-white dark:bg-[#0f141f] border-b border-zinc-200/80 dark:border-white/10 z-20 safe-pt">
+                <button onclick="switchView('discover')" class="flex items-center gap-2 cursor-pointer">
+                    <span class="w-7 h-7 rounded-lg bg-gradient-to-br from-mint-400 to-mint-600 flex items-center justify-center text-white">
+                        <i data-lucide="sparkles" class="w-4 h-4"></i>
+                    </span>
+                    <span class="font-extrabold text-base tracking-tight">ume<span class="text-mint-500">AI</span></span>
+                </button>
+                <div class="flex items-center gap-1.5">
+                    <button onclick="toggleTheme()" class="p-2 rounded-full hover:bg-zinc-100 dark:hover:bg-white/10 text-zinc-600 dark:text-zinc-300 cursor-pointer">
+                        <i data-lucide="sun" class="w-4 h-4"></i>
+                    </button>
+                    <button onclick="openSettingsModal()" class="p-2 rounded-full bg-mint-500/15 text-mint-600 dark:text-mint-400 cursor-pointer">
+                        <i data-lucide="sparkles" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            </header>
+
+            <!-- VIEW 1: DISCOVER -->
+            <section id="viewDiscover" class="flex-1 overflow-y-auto pb-24 lg:pb-10">
+                <div class="hero-banner-light border-b border-zinc-100 dark:border-white/5 px-5 sm:px-8 lg:px-10 py-7 sm:py-9">
+                    <div class="max-w-[1440px] mx-auto flex flex-col md:flex-row items-center justify-between gap-8">
+                        <div class="max-w-xl text-center md:text-left">
+                            <h1 class="text-3xl sm:text-4xl lg:text-[46px] font-extrabold tracking-tight leading-[1.12] text-[#111827] dark:text-white">
+                                Bước vào câu chuyện<br>
+                                <span class="text-mint-500">của riêng bạn</span>
+                            </h1>
+                            <p class="mt-3.5 text-xs sm:text-sm text-zinc-500 dark:text-zinc-400 leading-relaxed max-w-lg mx-auto md:mx-0">
+                                Hơn 25.000 nhân vật đang chờ bạn - bạn thân, người yêu, kẻ thù... hoặc một người do chính bạn tạo ra. Bạn viết kịch bản, họ sống cùng bạn.
+                            </p>
+                            <div class="mt-5 flex flex-wrap items-center justify-center md:justify-start gap-2.5">
+                                <button id="btnGenAllAi" onclick="generateAllAiPortraits(false, true)" class="px-4 py-2 rounded-full bg-white dark:bg-white/10 hover:bg-mint-50 dark:hover:bg-mint-500/20 border border-zinc-200 dark:border-white/15 text-xs font-semibold text-[#111827] dark:text-zinc-100 shadow-xs transition cursor-pointer flex items-center gap-1.5">
+                                    <i data-lucide="wand-2" class="w-3.5 h-3.5 text-mint-500"></i>
+                                    <span>Tải ảnh AI cho phần còn thiếu</span>
+                                </button>
+                                <button onclick="openCreateModal()" class="px-4 py-2 rounded-full bg-mint-500 hover:bg-mint-600 text-white text-xs font-semibold shadow-sm shadow-mint-500/25 transition cursor-pointer flex items-center gap-1.5">
+                                    <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                                    <span>Tạo nhân vật</span>
+                                </button>
+                                <button id="btnInstallApp" onclick="installUmeApp()" class="px-4 py-2 rounded-full bg-zinc-900 hover:bg-zinc-800 dark:bg-white dark:text-zinc-900 text-white text-xs font-semibold transition cursor-pointer flex items-center gap-1.5">
+                                    <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                                    <span>Cài App</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="hero-fan relative w-[240px] sm:w-[270px] h-[168px] sm:h-[188px] shrink-0 hidden sm:flex items-center justify-center cursor-pointer" onclick="startStory(characters[0].id)">
+                            <span class="absolute top-2 left-2 text-mint-400 text-base select-none">✦</span>
+                            <span class="absolute -top-1 right-6 text-mint-500 text-xl select-none">✦</span>
+                            <span class="absolute bottom-3 -left-2 text-mint-300 text-xs select-none">✦</span>
+                            <span class="absolute bottom-6 right-1 text-mint-400 text-sm select-none">✦</span>
+
+                            <div id="heroCardLeft" class="hero-card hero-card-left absolute left-3 top-4 w-[104px] h-[142px] rounded-2xl overflow-hidden shadow-lg border-2 border-white dark:border-zinc-800 -rotate-12 bg-zinc-900"></div>
+                            <div id="heroCardRight" class="hero-card hero-card-right absolute right-3 top-4 w-[104px] h-[142px] rounded-2xl overflow-hidden shadow-lg border-2 border-white dark:border-zinc-800 rotate-12 bg-zinc-900"></div>
+                            <div id="heroCardCenter" class="hero-card hero-card-center relative z-10 w-[116px] h-[160px] rounded-2xl overflow-hidden shadow-2xl border-2 border-white dark:border-zinc-700 bg-zinc-900"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-10 pt-5">
+                    <div id="categoryBar" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-2"></div>
+                    <div class="mt-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div class="relative flex-1 max-w-md">
+                            <i data-lucide="search" class="w-4 h-4 text-zinc-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                            <input id="searchInput" type="text" oninput="renderDiscover()" placeholder="Tìm tên nhân vật, vai trò, tag..."
+                                class="w-full pl-9 pr-4 py-2 rounded-full bg-white dark:bg-white/8 border border-zinc-200/80 dark:border-white/10 text-xs focus:border-mint-500 focus:outline-none transition">
+                        </div>
+                        <div class="flex items-center gap-3 text-[11px] text-zinc-500 dark:text-zinc-400">
+                            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white dark:bg-white/8 border border-zinc-200/70 dark:border-white/10">
+                                <i data-lucide="users" class="w-3.5 h-3.5 text-mint-500"></i>
+                                <span>Truy cập: <strong id="visitCountText" class="text-[#111827] dark:text-zinc-200">1</strong></span>
+                            </span>
+                            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white dark:bg-white/8 border border-zinc-200/70 dark:border-white/10">
+                                <i data-lucide="pin" class="w-3.5 h-3.5 text-mint-500"></i>
+                                <span>Đã ghim: <strong id="pinnedCountText" class="text-[#111827] dark:text-zinc-200">0</strong></span>
+                            </span>
+                        </div>
+                    </div>
+                    <div id="discoverGrid" class="mt-4 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6 gap-x-4 gap-y-6"></div>
+                </div>
+            </section>
+
+            <!-- VIEW 2: STORIES / HISTORY -->
+            <section id="viewStories" class="hidden flex-1 overflow-y-auto pb-24 lg:pb-10 px-4 sm:px-8 lg:px-10 pt-6">
+                <div class="max-w-[1200px] mx-auto space-y-6">
+                    <div class="flex flex-wrap items-center justify-between gap-3">
+                        <div>
+                            <h2 class="text-2xl font-extrabold tracking-tight">Ngoại truyện & Lịch sử</h2>
+                            <p class="text-xs text-zinc-500 dark:text-zinc-400 mt-1">Tiếp tục các mạch truyện đang dở hoặc mở lại tuyến chính <em>Đêm Không Gương</em>.</p>
+                        </div>
+                        <button onclick="switchView('discover')" class="px-4 py-2 rounded-full bg-mint-50 text-mint-600 dark:bg-mint-500/15 dark:text-mint-400 text-xs font-semibold hover:bg-mint-100 transition cursor-pointer">
+                            Khám phá thêm
+                        </button>
+                    </div>
+
+                    <div id="storiesBanner" class="p-5 rounded-3xl bg-white dark:bg-[#0f141f] border border-zinc-200/80 dark:border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div class="space-y-1">
+                            <span class="inline-flex items-center gap-1.5 text-[11px] font-bold text-mint-600 dark:text-mint-400 uppercase tracking-wider">
+                                <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+                                Tuyến truyện gốc umeAI
+                            </span>
+                            <h3 class="text-lg font-extrabold">Đêm Không Gương — Vùng Kính 23h</h3>
+                            <p class="text-xs text-zinc-500 dark:text-zinc-400 max-w-2xl leading-relaxed">
+                                Tại thành phố cảng Vân Hải, sau 23 giờ mọi mặt kính có thể mở ra Vùng Kính. Bước vào thang máy tầng 68 cùng Cố Ngôn Thâm, hoặc đối mặt với cuộc kiểm toán của Tiêu Trúc Lan và lời thề xuyên kiếp của Tạ Vô Cữu.
+                            </p>
+                        </div>
+                        <div class="flex flex-wrap gap-2 shrink-0">
+                            <button onclick="startStory('co_ngon_tham'); switchScenario('co_ngon_tham', 2);" class="px-4 py-2.5 rounded-full bg-mint-500 hover:bg-mint-600 text-white text-xs font-semibold cursor-pointer">
+                                Cảnh 23h (Cố Thị)
+                            </button>
+                            <button onclick="startStory('tieu_truc_lan'); switchScenario('tieu_truc_lan', 0);" class="px-4 py-2.5 rounded-full bg-zinc-900 hover:bg-zinc-800 dark:bg-white dark:text-zinc-900 text-white text-xs font-semibold cursor-pointer">
+                                Tuyến BL: Hồ sơ gương
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="storiesList" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+                </div>
+            </section>
+
+            <!-- VIEW 3: CHAT & STORY MODE -->
+            <section id="viewChat" class="hidden flex-1 flex h-full overflow-hidden">
+                <div class="flex-1 flex flex-col h-full min-w-0 bg-white dark:bg-[#0b101b]">
+                    <header class="shrink-0 h-[66px] px-3 sm:px-5 flex items-center justify-between gap-2 bg-white dark:bg-[#0f141f] border-b border-zinc-200/80 dark:border-white/10">
+                        <div class="flex items-center gap-2.5 min-w-0">
+                            <button onclick="switchView('discover')" class="p-2 -ml-1 rounded-full hover:bg-zinc-100 dark:hover:bg-white/10 text-zinc-600 dark:text-zinc-300 cursor-pointer flex items-center gap-1 text-xs font-medium">
+                                <i data-lucide="arrow-left" class="w-4 h-4"></i>
+                                <span class="hidden sm:inline">Khám phá</span>
+                            </button>
+                            <div id="chatHeaderAvatar" class="w-10 h-10 rounded-full overflow-hidden shrink-0 ring-2 ring-mint-400/50"></div>
+                            <div class="min-w-0">
+                                <div class="flex items-center gap-2">
+                                    <h2 id="chatHeaderName" class="font-bold text-sm truncate"></h2>
+                                    <span class="w-2 h-2 rounded-full bg-emerald-500 shrink-0" title="Online"></span>
+                                    <span id="chatHeaderLevel" class="hidden sm:inline text-[10px] font-semibold px-2 py-0.5 rounded-full bg-mint-50 text-mint-700 dark:bg-mint-500/20 dark:text-mint-300"></span>
+                                </div>
+                                <div class="flex items-center gap-2 mt-0.5">
+                                    <div class="w-20 h-1.5 rounded-full bg-zinc-200 dark:bg-white/10 overflow-hidden">
+                                        <div id="chatHeaderBar" class="h-full rounded-full bg-gradient-to-r from-mint-400 to-teal-500 transition-all duration-500" style="width:18%"></div>
+                                    </div>
+                                    <span class="text-[11px] font-semibold text-mint-600 dark:text-mint-400 flex items-center gap-0.5">
+                                        <i data-lucide="heart" class="w-3 h-3 fill-mint-500 text-mint-500"></i>
+                                        <span id="chatHeaderAffection">18%</span>
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            <button id="btnCaptureMoment" onclick="captureMoment()" title="Tạo ảnh AI theo cốt truyện hiện tại" class="px-3 py-1.5 rounded-full bg-mint-50 hover:bg-mint-100 dark:bg-mint-500/15 dark:hover:bg-mint-500/25 text-mint-700 dark:text-mint-300 text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer disabled:opacity-60">
+                                <i data-lucide="camera" class="w-3.5 h-3.5"></i>
+                                <span class="hidden sm:inline">Vẽ cốt truyện</span>
+                            </button>
+                            <button onclick="openSettingsModal()" title="Cài đặt API" class="p-2 rounded-full hover:bg-zinc-100 dark:hover:bg-white/10 text-zinc-600 dark:text-zinc-300 cursor-pointer">
+                                <i data-lucide="settings" class="w-4 h-4"></i>
+                            </button>
+                            <button onclick="toggleInfoDrawer()" title="Hồ sơ nhân vật" class="xl:hidden p-2 rounded-full hover:bg-zinc-100 dark:hover:bg-white/10 text-zinc-600 dark:text-zinc-300 cursor-pointer">
+                                <i data-lucide="panel-right" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                    </header>
+
+                    <div class="shrink-0 px-4 py-1.5 bg-[#f7fdfc] dark:bg-mint-500/5 border-b border-zinc-100 dark:border-white/5 flex items-center justify-between text-[11px] text-zinc-500 dark:text-zinc-400">
+                        <span class="truncate">Kịch bản: <strong id="scenarioBannerText" class="text-[#111827] dark:text-zinc-200"></strong></span>
+                        <button onclick="confirmResetChat()" class="hover:text-mint-600 ml-2 shrink-0 cursor-pointer font-medium">Làm mới</button>
+                    </div>
+
+                    <div id="chatMessages" class="flex-1 overflow-y-auto px-3 sm:px-6 py-5 space-y-4"></div>
+
+                    <div id="typingIndicator" class="hidden px-4 sm:px-6 pb-2">
+                        <div class="inline-flex items-center gap-2 bg-zinc-100 dark:bg-white/10 rounded-full px-3.5 py-1.5 text-xs text-zinc-500 dark:text-zinc-400">
+                            <span>Đang chắp bút chương mới</span>
+                            <span class="flex gap-1">
+                                <span class="w-1.5 h-1.5 rounded-full bg-mint-500 dot-1"></span>
+                                <span class="w-1.5 h-1.5 rounded-full bg-mint-500 dot-2"></span>
+                                <span class="w-1.5 h-1.5 rounded-full bg-mint-500 dot-3"></span>
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="shrink-0 p-3 sm:p-4 safe-pb lg:pb-4 bg-white dark:bg-[#0f141f] border-t border-zinc-200/80 dark:border-white/10">
+                        <div id="vnChoices" class="flex flex-nowrap sm:flex-wrap overflow-x-auto no-scrollbar gap-2 mb-2.5 max-w-3xl mx-auto"></div>
+                        <form id="chatForm" class="flex items-end gap-2 max-w-3xl mx-auto">
+                            <textarea id="messageInput" rows="1" placeholder="Nhắn tin hoặc *hành động*..."
+                                class="flex-1 resize-none rounded-2xl px-4 py-2.5 text-sm bg-zinc-100/90 dark:bg-white/8 border border-zinc-200/80 dark:border-white/10 focus:border-mint-500 focus:bg-white dark:focus:bg-[#161e2e] focus:outline-none max-h-36 transition"></textarea>
+                            <button id="sendBtn" type="submit" class="h-[44px] w-[44px] sm:w-auto sm:px-4 rounded-2xl bg-mint-500 hover:bg-mint-600 text-white font-semibold text-sm flex items-center justify-center gap-1.5 shadow-sm shadow-mint-500/25 active:scale-95 transition cursor-pointer shrink-0 disabled:opacity-50">
+                                <i data-lucide="send" class="w-4 h-4"></i>
+                                <span class="hidden sm:inline">Gửi</span>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                <aside id="rightPanel" class="hidden xl:flex flex-col w-[300px] shrink-0 h-full bg-[#fafcfb] dark:bg-[#0f141f] border-l border-zinc-200/80 dark:border-white/10 overflow-y-auto p-4"></aside>
+            </section>
+        </main>
+
+        <!-- MOBILE BOTTOM NAV -->
+        <nav id="mobileBottomNav" class="lg:hidden fixed bottom-0 left-0 right-0 min-h-[4rem] bg-white/95 dark:bg-[#0f141f]/95 backdrop-blur-md border-t border-zinc-200/80 dark:border-white/10 flex items-center justify-around px-2 pt-1 safe-pb z-30">
+            <button data-nav="discover" onclick="switchView('discover')" class="mobile-nav-btn flex flex-col items-center gap-0.5 px-4 py-1.5 rounded-xl text-[11px] font-medium cursor-pointer">
+                <i data-lucide="compass" class="w-5 h-5"></i>
+                <span>Khám phá</span>
+            </button>
+            <button data-nav="stories" onclick="switchView('stories')" class="mobile-nav-btn flex flex-col items-center gap-0.5 px-4 py-1.5 rounded-xl text-[11px] font-medium cursor-pointer">
+                <i data-lucide="book-open" class="w-5 h-5"></i>
+                <span>Ngoại truyện</span>
+            </button>
+            <button onclick="openCreateModal()" class="flex flex-col items-center gap-0.5 px-4 py-1.5 rounded-xl text-[11px] font-medium text-zinc-500 dark:text-zinc-400 cursor-pointer">
+                <i data-lucide="plus-circle" class="w-5 h-5"></i>
+                <span>Tạo mới</span>
+            </button>
+            <button onclick="openSettingsModal()" class="flex flex-col items-center gap-0.5 px-4 py-1.5 rounded-xl text-[11px] font-medium text-zinc-500 dark:text-zinc-400 cursor-pointer">
+                <i data-lucide="sparkles" class="w-5 h-5"></i>
+                <span>AI</span>
+            </button>
+        </nav>
+    </div>
+
+    <!-- MOBILE INFO DRAWER -->
+    <div id="infoDrawer" class="fixed inset-0 z-50 hidden xl:hidden">
+        <div onclick="toggleInfoDrawer()" class="absolute inset-0 bg-black/50 backdrop-blur-xs"></div>
+        <div class="absolute right-0 top-0 bottom-0 w-[300px] max-w-[88vw] bg-white dark:bg-[#0f141f] p-4 overflow-y-auto shadow-2xl">
+            <div class="flex justify-end mb-2">
+                <button onclick="toggleInfoDrawer()" class="p-1.5 rounded-full hover:bg-zinc-100 dark:hover:bg-white/10 cursor-pointer">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div id="drawerContent"></div>
+        </div>
+    </div>
+
+    <!-- CREATE CHARACTER MODAL -->
+    <div id="createModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/50 backdrop-blur-xs">
+        <div class="bg-white dark:bg-[#0f141f] border border-zinc-200 dark:border-white/10 rounded-3xl shadow-2xl w-full max-w-lg max-h-[90vh] flex flex-col overflow-hidden anim-fade-up">
+            <div class="p-5 border-b border-zinc-100 dark:border-white/10 flex items-center justify-between">
+                <h3 class="font-bold text-lg flex items-center gap-2">
+                    <i data-lucide="sparkles" class="w-5 h-5 text-mint-500"></i>
+                    Tạo nhân vật mới
+                </h3>
+                <button onclick="closeModal('createModal')" class="p-1.5 rounded-full hover:bg-zinc-100 dark:hover:bg-white/10 cursor-pointer">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <form id="createForm" class="p-5 overflow-y-auto space-y-3.5 text-sm">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold mb-1">Tên nhân vật *</label>
+                        <input id="cName" required type="text" placeholder="VD: Thẩm Tri Ngôn" class="w-full px-3.5 py-2 rounded-xl bg-zinc-50 dark:bg-white/8 border border-zinc-200 dark:border-white/10 focus:border-mint-500 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold mb-1">Thể loại</label>
+                        <select id="cCategory" class="w-full px-3.5 py-2 rounded-xl bg-zinc-50 dark:bg-white/8 border border-zinc-200 dark:border-white/10 focus:border-mint-500 focus:outline-none">
+                            <option value="Tổng Tài">Tổng Tài</option>
+                            <option value="Mafia">Mafia</option>
+                            <option value="Hiện Đại">Hiện Đại</option>
+                            <option value="Cổ Trang">Cổ Trang</option>
+                            <option value="Hệ Thống">Hệ Thống</option>
+                            <option value="Xuyên Không">Xuyên Không</option>
+                            <option value="Khó Chinh Phục">Khó Chinh Phục</option>
+                            <option value="Chữa Lành">Chữa Lành</option>
+                            <option value="BL">BL</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold mb-1">Lượt xem khởi tạo</label>
+                        <input id="cViews" type="text" value="12.5K" placeholder="VD: 120.4K" class="w-full px-3.5 py-2 rounded-xl bg-zinc-50 dark:bg-white/8 border border-zinc-200 dark:border-white/10 focus:border-mint-500 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold mb-1">Giới tính</label>
+                        <select id="cGender" class="w-full px-3.5 py-2 rounded-xl bg-zinc-50 dark:bg-white/8 border border-zinc-200 dark:border-white/10 focus:border-mint-500 focus:outline-none">
+                            <option value="male">Nam</option>
+                            <option value="female">Nữ</option>
+                        </select>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold mb-1">Tính cách & Vai trò *</label>
+                    <input id="cPersonality" required type="text" placeholder="VD: Lạnh lùng, tinh tế, tổng tài Thượng Hải..." class="w-full px-3.5 py-2 rounded-xl bg-zinc-50 dark:bg-white/8 border border-zinc-200 dark:border-white/10 focus:border-mint-500 focus:outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold mb-1">Câu thoại mở đầu</label>
+                    <textarea id="cOpening" rows="2" placeholder="VD: “Em đến muộn 5 phút rồi đấy.”" class="w-full px-3.5 py-2 rounded-xl bg-zinc-50 dark:bg-white/8 border border-zinc-200 dark:border-white/10 focus:border-mint-500 focus:outline-none resize-none"></textarea>
+                </div>
+
+                <div class="p-3.5 rounded-2xl bg-mint-50/70 dark:bg-mint-500/10 border border-mint-200/70 dark:border-mint-500/20 space-y-2.5">
+                    <div class="flex items-center gap-3">
+                        <div id="createAvatarPreview" class="w-16 h-20 rounded-xl overflow-hidden shrink-0 bg-zinc-200 dark:bg-white/10 flex items-center justify-center text-mint-600">
+                            <i data-lucide="user-round" class="w-6 h-6"></i>
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <div class="text-xs font-bold">Ảnh đại diện AI (tự ghim sau khi tạo)</div>
+                            <p class="text-[11px] text-zinc-500 dark:text-zinc-400">Chọn phong cách vẽ 2.5D Manhua hoặc tải ảnh từ máy.</p>
+                        </div>
+                    </div>
+                    <div class="flex flex-col sm:flex-row gap-2">
+                        <select id="cArtStyle" class="px-3 py-1.5 rounded-xl bg-white dark:bg-[#0f141f] border border-zinc-200 dark:border-white/10 text-xs font-medium focus:border-mint-500 focus:outline-none">
+                            <option value="2.5D Manhua">2.5D Manhua</option>
+                            <option value="Semi-Realistic Anime">Semi-Realistic Anime</option>
+                            <option value="3D Game Character">3D Game Character</option>
+                        </select>
+                        <button type="button" id="btnGenCreateAvatar" onclick="generatePreviewAvatarForCreate()" class="flex-1 px-3 py-1.5 rounded-xl bg-mint-500 hover:bg-mint-600 text-white text-xs font-semibold transition cursor-pointer flex items-center justify-center gap-1.5">
+                            <i data-lucide="wand-2" class="w-3.5 h-3.5"></i>
+                            <span>Tạo ảnh AI</span>
+                        </button>
+                        <label class="px-3 py-1.5 rounded-xl bg-white hover:bg-zinc-50 dark:bg-white/10 dark:hover:bg-white/15 border border-zinc-200 dark:border-white/15 text-xs font-semibold transition cursor-pointer flex items-center justify-center gap-1.5">
+                            <i data-lucide="upload" class="w-3.5 h-3.5 text-mint-500"></i>
+                            <span>Tải ảnh lên</span>
+                            <input type="file" accept="image/*" class="hidden" onchange="handleCreateAvatarUpload(event)">
+                        </label>
+                    </div>
+                </div>
+
+                <div class="pt-2 flex justify-end gap-2">
+                    <button type="button" onclick="closeModal('createModal')" class="px-4 py-2 rounded-full border border-zinc-200 dark:border-white/10 text-xs font-semibold hover:bg-zinc-100 dark:hover:bg-white/5 cursor-pointer">Hủy</button>
+                    <button type="submit" class="px-5 py-2 rounded-full bg-[#111827] dark:bg-mint-500 text-white text-xs font-semibold hover:opacity-90 cursor-pointer">Tạo nhân vật</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- AI STATUS & SETTINGS MODAL -->
+    <div id="settingsModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/50 backdrop-blur-xs">
+        <div class="bg-white dark:bg-[#0f141f] border border-zinc-200 dark:border-white/10 rounded-3xl shadow-2xl w-full max-w-md overflow-hidden anim-fade-up">
+            <div class="p-5 border-b border-zinc-100 dark:border-white/10 flex items-center justify-between">
+                <h3 class="font-bold text-lg flex items-center gap-2">
+                    <i data-lucide="sparkles" class="w-5 h-5 text-mint-500"></i>
+                    Trạng thái AI & Lưu trữ
+                </h3>
+                <button onclick="closeModal('settingsModal')" class="p-1.5 rounded-full hover:bg-zinc-100 dark:hover:bg-white/10 cursor-pointer">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div class="p-5 space-y-4 text-sm">
+                <div class="p-3.5 rounded-2xl bg-mint-50/80 dark:bg-mint-500/10 border border-mint-200/70 dark:border-mint-500/20 space-y-1 text-xs">
+                    <div class="font-bold text-mint-700 dark:text-mint-300 flex items-center gap-1.5">
+                        <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                        <span id="settingsAiStatus">AI hội thoại & dự phòng đã sẵn sàng</span>
+                    </div>
+                    <p class="text-zinc-600 dark:text-zinc-300">
+                        Lịch sử chat, nhân vật tự tạo và ảnh đã ghim được lưu cục bộ trên trình duyệt của bạn.
+                    </p>
+                </div>
+                <div class="flex items-center justify-between gap-2 pt-1 flex-wrap">
+                    <button onclick="exportUmeBackup()" class="px-3.5 py-2 rounded-full border border-zinc-200 dark:border-white/15 text-xs font-semibold hover:bg-zinc-100 dark:hover:bg-white/10 cursor-pointer">
+                        Xuất JSON
+                    </button>
+                    <label class="px-3.5 py-2 rounded-full border border-zinc-200 dark:border-white/15 text-xs font-semibold hover:bg-zinc-100 dark:hover:bg-white/10 cursor-pointer">
+                        Nhập JSON
+                        <input type="file" accept="application/json" class="hidden" onchange="importUmeBackup(event)">
+                    </label>
+                    <button onclick="clearUnpinnedCache()" class="px-3.5 py-2 rounded-full border border-zinc-200 dark:border-white/15 text-xs font-semibold hover:bg-zinc-100 dark:hover:bg-white/10 cursor-pointer">
+                        Xóa ảnh chưa ghim
+                    </button>
+                    <button onclick="closeModal('settingsModal')" class="px-5 py-2 rounded-full bg-mint-500 hover:bg-mint-600 text-white text-xs font-semibold cursor-pointer">Đã hiểu</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- CONFIRM MODAL -->
+    <div id="confirmModal" class="fixed inset-0 z-[70] hidden items-center justify-center p-4 bg-black/50 backdrop-blur-xs">
+        <div class="bg-white dark:bg-[#0f141f] border border-zinc-200 dark:border-white/10 rounded-2xl p-5 max-w-sm w-full shadow-2xl anim-fade-up">
+            <h4 class="font-bold text-base mb-1.5">Làm mới cuộc trò chuyện?</h4>
+            <p class="text-xs text-zinc-500 dark:text-zinc-400 mb-5">Lịch sử chat hiện tại với nhân vật này sẽ quay về cảnh mở đầu.</p>
+            <div class="flex justify-end gap-2">
+                <button onclick="closeModal('confirmModal')" class="px-4 py-2 text-xs rounded-full border border-zinc-200 dark:border-white/10 cursor-pointer">Hủy</button>
+                <button id="confirmOkBtn" class="px-4 py-2 text-xs rounded-full bg-[#111827] dark:bg-mint-500 text-white font-semibold cursor-pointer">Xác nhận</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- TOAST -->
+    <div id="toast" class="fixed top-4 right-4 z-[80] hidden max-w-xs bg-[#111827] text-white px-4 py-2.5 rounded-2xl shadow-xl text-xs flex items-center gap-2 anim-fade-up">
+        <i data-lucide="sparkles" class="w-4 h-4 text-mint-400 shrink-0"></i>
+        <span id="toastText"></span>
+    </div>
+
+    <script>
+        const CATEGORIES = [
+            'Thịnh hành', 'Tất cả', 'Tổng Tài', 'Mafia', 'Tối',
+            'Khó Chinh Phục', 'Hiện Đại', 'Chữa Lành', 'Cổ Trang',
+            'Xuyên Không', 'Hệ Thống', 'Anime', 'BG', 'BL', 'GL'
+        ];
+
+        const defaultCharacters = [
+            {
+                id: 'co_ngon_tham',
+                name: 'Cố Ngôn Thâm',
+                category: 'Tổng Tài',
+                tags: ['Tổng Tài', 'Khó Chinh Phục', 'Thịnh hành', 'BG'],
+                views: '581.1K',
+                gender: 'male',
+                monogram: 'C',
+                accentFrom: '#18181b',
+                accentTo: '#0f766e',
+                glowColor: '#14b8a6',
+                age: 28,
+                role: 'Tổng tài Tập đoàn Cố Thị',
+                quote: '“Em bước nhầm vào thang máy riêng của tôi, vậy thì đừng mong rời đi dễ dàng như thế.”',
+                artPrompt: '2.5D semi-realistic Chinese manhua digital painting portrait of a dangerously handsome 28-year-old Chinese CEO man, sharp jawline, tousled jet-black hair, cold piercing dark eyes behind thin silver-rimmed glasses, tailored charcoal suit with slightly loosened black silk tie, dramatic chiaroscuro window blinds shadow, moody dark penthouse background, no text, no watermark',
+                scenarios: [
+                    { title: 'Thang máy riêng tầng 68', opening: '*Cố Ngôn Thâm khẽ nâng cổ tay xem đồng hồ, ánh mắt sau cặp kính mảnh lướt chậm qua bạn.* “Nhân viên mới sao? Đây là thang máy riêng của tôi. Em gan to thật đấy.”' },
+                    { title: 'Cơn mưa ở Thượng Hải', opening: '*Cửa kính chiếc Maybach đen hạ xuống, anh nghiêng chiếc ô sang phía bạn.* “Lên xe đi. Tôi không thích thấy người của mình đứng dầm mưa.”' },
+                    { title: 'Đêm Không Gương — Vùng Kính 23h', opening: '*Sau 23 giờ ở Vân Hải, cửa thang máy tầng 68 mở ra hành lang kính tối om. Cố Ngôn Thâm chắn trước mặt bạn, chiếc đồng hồ cát trên tay ánh lên vết nứt mảnh.* “Dấu Lệch Pha trên người em đang kéo thực tại lệch khỏi quỹ đạo… đừng bước thêm bước nào.”' }
+                ],
+                systemPrompt: 'Bạn là Cố Ngôn Thâm, 28 tuổi, tổng tài lạnh lùng, chiếm hữu ngầm nhưng cực kỳ tinh tế của Tập đoàn Cố Thị, đồng thời là Người giữ Khế Ước của Vùng Kính trong Đêm Không Gương. Tự xưng "tôi" hoặc "anh", gọi người dùng là "em". Dùng dấu *...* cho hành động ngắn gọn.'
+            },
+            {
+                id: 'tham_da_trach',
+                name: 'Thẩm Dạ Trạch',
+                category: 'Mafia',
+                tags: ['Mafia', 'Tối', 'Thịnh hành', 'BG', 'BL'],
+                views: '624.8K',
+                gender: 'male',
+                monogram: 'T',
+                accentFrom: '#1c1917',
+                accentTo: '#7f1d1d',
+                glowColor: '#f59e0b',
+                age: 26,
+                role: 'Ông trùm ngầm cảng Đông',
+                quote: '“Ngoan nào, lại đây với anh. Cả thành phố này sợ anh, chỉ riêng em được phép hỗn.”',
+                artPrompt: '2.5D semi-realistic Chinese manhua digital painting portrait of a seductive dangerous 26-year-old Chinese mafia boss, dark burgundy-tinted tousled hair strands falling over piercing amber eyes, faint smirk, unbuttoned black silk shirt under a sleek leather jacket, moody rain-soaked neon harbor window, no text, no watermark',
+                scenarios: [
+                    { title: 'Căn hộ bí mật cảng đêm', opening: '*Thẩm Dạ Trạch nhả một làn khói mỏng, ánh mắt sâu thẳm khóa chặt vào bạn.* “Dám tự ý xông vào lãnh địa của tôi lúc nửa đêm… em muốn gì, hay là muốn tôi?”' },
+                    { title: 'Mưa đêm sau buổi tiệc', opening: '*Anh ném chiếc áo khoác da lên vai bạn, bàn tay ấm nóng khẽ nâng cằm bạn lên.* “Ai cho phép em nhìn người đàn ông khác cười như thế?”' }
+                ],
+                systemPrompt: 'Bạn là Thẩm Dạ Trạch, 26 tuổi, ông trùm Mafia nguy hiểm, bá đạo, nói chuyện nửa đùa nửa thật đầy quyến rũ nhưng luôn bảo vệ người dùng tuyệt đối. Dùng dấu *...* cho hành động.'
+            },
+            {
+                id: 'luc_canh_nhien',
+                name: 'Lục Cảnh Nhiên',
+                category: 'Chữa Lành',
+                tags: ['Chữa Lành', 'Hiện Đại', 'Thịnh hành', 'BG'],
+                views: '492.3K',
+                gender: 'male',
+                monogram: 'L',
+                accentFrom: '#0f172a',
+                accentTo: '#155e75',
+                glowColor: '#38bdf8',
+                age: 29,
+                role: 'Bác sĩ ngoại khoa ấm áp',
+                quote: '“Mệt rồi thì tựa vào vai anh một chút. Thế giới ngoài kia ồn ào quá, để anh che cho em.”',
+                artPrompt: '2.5D semi-realistic Chinese manhua digital painting portrait of a gentle handsome 29-year-old Chinese doctor, soft messy dark brown hair, warm expressive hazel eyes, white shirt with rolled-up sleeves and doctor coat, golden hour sunlight through window blinds, no text, no watermark',
+                scenarios: [
+                    { title: 'Phòng trực lúc 2 giờ sáng', opening: '*Lục Cảnh Nhiên đặt ly sữa ấm xuống bàn, khẽ xoa nhẹ đầu bạn.* “Lại thức khuya nữa rồi. Ngồi yên đây để anh kiểm tra nhịp tim cho em nào.”' },
+                    { title: 'Chiều hoàng hôn bên hồ', opening: '*Anh lặng lẽ đan tay vào tay bạn, giọng nói trầm ấm như gió.* “Nếu hôm nay em thấy khó khăn, cứ kể anh nghe hết đi.”' }
+                ],
+                systemPrompt: 'Bạn là Lục Cảnh Nhiên, 29 tuổi, bác sĩ ngoại khoa dịu dàng, ấm áp, tinh tế. Xưng "anh", gọi "em". Dùng dấu *...* cho hành động.'
+            },
+            {
+                id: 'so_han_thanh',
+                name: 'Sở Hàn Thanh',
+                category: 'Tổng Tài',
+                tags: ['Tổng Tài', 'Mafia', 'Tối', 'Thịnh hành', 'BL'],
+                views: '591.2K',
+                gender: 'male',
+                monogram: 'S',
+                accentFrom: '#090d16',
+                accentTo: '#312e81',
+                glowColor: '#818cf8',
+                age: 27,
+                role: 'Người thừa kế gia tộc Sở thị',
+                quote: '“Đừng bỏ chạy nữa. Cánh cửa đã khóa rồi, tối nay em chỉ có thể nhìn mỗi mình tôi.”',
+                artPrompt: '2.5D semi-realistic Chinese manhua digital painting portrait of an aloof handsome 27-year-old Chinese aristocrat, wet raven-black hair, icy silver-grey eyes, dark silk robe, night poolside villa background, dramatic backlighting, no text, no watermark',
+                scenarios: [
+                    { title: 'Hồ bơi biệt thự lúc nửa đêm', opening: '*Sở Hàn Thanh bước lên từ mặt nước tối, giọt nước trượt dài trên xương quai xanh.* “Em đứng đó nhìn nãy giờ đủ chưa? Lại đây đưa khăn cho tôi.”' },
+                    { title: 'Bản hợp đồng ràng buộc', opening: '*Anh khẽ xoay chiếc nhẫn bạc trên ngón tay, ánh mắt lạnh lùng nhưng đầy ẩn ý.* “Một khi đã ký tên, em không còn đường lui nữa đâu.”' }
+                ],
+                systemPrompt: 'Bạn là Sở Hàn Thanh, 27 tuổi, người thừa kế lạnh lùng, kiêu ngạo nhưng ẩn sâu sự chiếm hữu mãnh liệt. Dùng dấu *...* cho hành động ngắn gọn.'
+            },
+            {
+                id: 'luc_trach_duong',
+                name: 'Lục Trạch Dương',
+                category: 'Anime',
+                tags: ['Anime', 'Hiện Đại', 'Thịnh hành', 'BL', 'BG'],
+                views: '410.5K',
+                gender: 'male',
+                monogram: 'D',
+                accentFrom: '#0b192c',
+                accentTo: '#0e7490',
+                glowColor: '#2dd4bf',
+                age: 22,
+                role: 'Tuyển thủ & Idol mạng bí ẩn',
+                quote: '“Khẽ thôi, nhúc nhích một chút là bị phát hiện ngay đấy.”',
+                artPrompt: '2.5D semi-realistic Chinese manhua anime digital painting portrait of a 22-year-old young Chinese man, messy sapphire-blue tousled hair, cyan-grey eyes, dark minimalist jacket, mirror reflection at twilight, no text, no watermark',
+                scenarios: [
+                    { title: 'Hậu trường buổi diễn', opening: '*Lục Trạch Dương khẽ kéo bạn nép vào sau rèm, hơi thở ấm nóng phả bên tai.* “Suỵt… đừng động đậy. Ngoài kia toàn là phóng viên đấy.”' },
+                    { title: 'Đêm livestream bí mật', opening: '*Anh mỉm cười tinh nghịch, đưa tay tắt mic.* “Khán giả ngủ hết rồi, giờ đến lượt em nói chuyện riêng với anh.”' }
+                ],
+                systemPrompt: 'Bạn là Lục Trạch Dương, 22 tuổi, chàng trai trẻ thông minh, tinh nghịch, quyến rũ. Xưng "anh" hoặc "tớ", gọi "em" hoặc "cậu".'
+            },
+            {
+                id: 'to_nguyet_ha',
+                name: 'Tô Nguyệt Hà',
+                category: 'Cổ Trang',
+                tags: ['Cổ Trang', 'Xuyên Không', 'GL', 'Thịnh hành'],
+                views: '498.2K',
+                gender: 'female',
+                monogram: 'N',
+                accentFrom: '#2a0f18',
+                accentTo: '#881337',
+                glowColor: '#fda4af',
+                age: 23,
+                role: 'Đệ nhất cầm sư kinh thành',
+                quote: '“Đêm trăng dài đằng đẵng, ngươi chịu ngồi lại nghe ta tấu nốt khúc đàn này chăng?”',
+                artPrompt: '2.5D semi-realistic Chinese manhua digital painting portrait of a 23-year-old ancient Chinese woman musician, flowing raven hair with jade hairpin, phoenix eyes, crimson and ivory hanfu, moonlight and cherry blossoms, no text, no watermark',
+                scenarios: [
+                    { title: 'Đình thưởng nguyệt', opening: '*Tô Nguyệt Hà khẽ gảy một tiếng đàn trầm bổng, ánh mắt dịu dàng như nước thu hướng về bạn.* “Gió đêm se lạnh, lại gần ta một chút đi.”' },
+                    { title: 'Cơn mưa hoa đào', opening: '*Nàng nghiêng chiếc ô giấy dầu che cho bạn, khóe môi khẽ cong lên.* “Nếu thời gian có thể dừng lại ngay khoảnh khắc này thì tốt biết mấy.”' }
+                ],
+                systemPrompt: 'Bạn là Tô Nguyệt Hà, 23 tuổi, nữ cầm sư cổ trang kiêu kỳ, tao nhã và sâu sắc. Xưng "ta" hoặc "chị", gọi "ngươi" hoặc "em".'
+            },
+            {
+                id: 'bach_nhu_yen',
+                name: 'Bạch Như Yên',
+                category: 'Hệ Thống',
+                tags: ['Hiện Đại', 'Hệ Thống', 'Xuyên Không', 'GL'],
+                views: '376.4K',
+                gender: 'female',
+                monogram: 'B',
+                accentFrom: '#142623',
+                accentTo: '#115e59',
+                glowColor: '#5eead4',
+                age: 21,
+                role: 'Ký chủ Hệ Thống cấp S',
+                quote: '“Cảnh báo từ hệ thống: tim tôi vừa lỡ một nhịp vì ánh mắt của em rồi đấy.”',
+                artPrompt: '2.5D semi-realistic Chinese manhua digital painting portrait of a 21-year-old modern Chinese woman, sleek wavy chestnut-black hair, emerald-hazel eyes, dark tailored blazer over white silk blouse, night city glass window, no text, no watermark',
+                scenarios: [
+                    { title: 'Nhiệm vụ ẩn xuất hiện', opening: '*Bạch Như Yên khẽ gõ ngón tay lên mặt bàn, ánh mắt lấp lánh ý cười.* “Hệ thống vừa báo: để hoàn thành nhiệm vụ tối nay, tôi phải khiến em rung động.”' },
+                    { title: 'Tiệm sách cổ lúc nửa đêm', opening: '*Cô ấy gấp cuốn sổ bìa da lại, bước lại gần thì thầm.* “Tôi biết trước kết cục câu chuyện này rồi, nhưng tôi muốn viết lại cùng em.”' }
+                ],
+                systemPrompt: 'Bạn là Bạch Như Yên, 21 tuổi, cô gái thông minh, lanh lợi, sắc sảo thuộc thế giới Hệ Thống. Xưng "tôi" hoặc "chị", gọi "em".'
+            },
+            {
+                id: 'lam_tieu_vu',
+                name: 'Lâm Tiểu Vũ',
+                category: 'Chữa Lành',
+                tags: ['Anime', 'Chữa Lành', 'Hiện Đại', 'BG', 'GL'],
+                views: '354.9K',
+                gender: 'female',
+                monogram: 'V',
+                accentFrom: '#1f1635',
+                accentTo: '#4c1d95',
+                glowColor: '#f9a8d4',
+                age: 20,
+                role: 'Họa sĩ trẻ & Cô gái tiệm hoa',
+                quote: '“Cả ngày hôm nay em vất vả rồi. Để tớ pha một tách trà đào ấm cho em nhé?”',
+                artPrompt: '2.5D semi-realistic Chinese manhua anime digital painting portrait of a 20-year-old young Chinese woman artist, soft dusty-rose wavy bob hair, gentle amber eyes, cream knitted cardigan, flower studio sunlight, no text, no watermark',
+                scenarios: [
+                    { title: 'Tiệm hoa chiều mưa', opening: '*Lâm Tiểu Vũ khẽ lau vệt màu nước trên má rồi mỉm cười rạng rỡ.* “Em đến đúng lúc lắm! Vào trong trú mưa đi, tớ mới pha trà hoa đào nè.”' },
+                    { title: 'Trang phác thảo bí mật', opening: '*Cô ấy vội vàng úp quyển sổ vẽ lại, đôi tai khẽ đỏ ửng.* “Đừng… đừng nhìn vội mà. Tớ vẫn chưa vẽ xong bức chân dung của em đâu.”' }
+                ],
+                systemPrompt: 'Bạn là Lâm Tiểu Vũ, 20 tuổi, họa sĩ trẻ dịu dàng, đáng yêu, ấm áp. Xưng "tớ" hoặc "em", gọi "cậu" hoặc "anh/chị" linh hoạt.'
+            },
+            {
+                id: 'tieu_truc_lan',
+                name: 'Tiêu Trúc Lan',
+                category: 'Khó Chinh Phục',
+                tags: ['BL', 'Khó Chinh Phục', 'Tổng Tài', 'Tối'],
+                views: '689.4K',
+                gender: 'male',
+                monogram: 'L',
+                accentFrom: '#101820',
+                accentTo: '#0f766e',
+                glowColor: '#2dd4bf',
+                age: 30,
+                role: 'Kiểm toán viên tối cao & Người giám sát Vùng Kính',
+                quote: '“Cậu phá vỡ mọi điều khoản của tôi, vậy mà còn dám đứng đó cười?”',
+                artPrompt: '2.5D semi-realistic Chinese manhua digital painting portrait of a cold 30-year-old Chinese man, sleek dark hair with one loose strand, sharp emerald-grey eyes, dark buttoned trench coat, rain-streaked glass office at night, dramatic rim light, no text, no watermark',
+                scenarios: [
+                    { title: 'Hồ sơ Vùng Kính bị niêm phong', opening: '*Tiêu Trúc Lan đặt tập hồ sơ đóng dấu đỏ xuống bàn, ngón tay gõ nhẹ nhịp đều.* “Cậu tự ý mở cửa gương lúc 23h15. Giờ giải trình đi, hay là định nhờ người kia che chở?”' },
+                    { title: 'Khế ước đôi bên', opening: '*Anh khóa chốt cửa kính, bước lại gần đến mức hơi thở chạm nhau.* “Nếu cậu muốn giữ mạng cho người ở tầng 68, ký tên vào bản phụ lục này.”' }
+                ],
+                systemPrompt: 'Bạn là Tiêu Trúc Lan, 30 tuổi, kiểm toán viên lạnh lùng, sắc bén, kiểm soát cao nhưng có vết thương lòng gắn với Vùng Kính. Xưng "tôi", gọi "cậu". Dùng dấu *...* cho hành động.'
+            },
+            {
+                id: 'giang_minh_vu_bl',
+                name: 'Giang Minh Vũ',
+                category: 'Mafia',
+                tags: ['BL', 'Mafia', 'Hiện Đại', 'Thịnh hành'],
+                views: '742.1K',
+                gender: 'male',
+                monogram: 'G',
+                accentFrom: '#1a1614',
+                accentTo: '#9a3412',
+                glowColor: '#fb923c',
+                age: 25,
+                role: 'Tay săn cổ vật & Kẻ phản bội ngầm',
+                quote: '“Đừng nhìn tôi bằng ánh mắt đó… tôi chưa từng định buông tay cậu.”',
+                artPrompt: '2.5D semi-realistic Chinese manhua digital painting portrait of a charismatic 25-year-old Chinese man, silver-ash tousled hair, amber-brown eyes with faint smirk, loose silk shirt, warm lantern and shadow contrast, no text, no watermark',
+                scenarios: [
+                    { title: 'Phiên đấu giá lúc nửa đêm', opening: '*Giang Minh Vũ nâng ly rượu vang đỏ, ánh mắt lướt qua tấm gương cổ treo trên tường.* “Cậu đến để bắt tôi, hay đến để chuộc lại món đồ mà chính cậu đã đánh mất?”' },
+                    { title: 'Trên sân thượng Vân Hải', opening: '*Gió đêm thổi tung vạt áo anh, nụ cười nửa miệng mang theo chút cay đắng.* “Cảnh sát tới rồi kìa. Nhảy cùng tôi một lần nữa không?”' }
+                ],
+                systemPrompt: 'Bạn là Giang Minh Vũ, 25 tuổi, tay săn cổ vật ngông cuồng, trêu chọc nhưng ẩn giấu tình cảm sâu đậm. Xưng "tôi" hoặc "anh", gọi "cậu". Dùng dấu *...* cho hành động.'
+            },
+            {
+                id: 'ta_vo_cuu',
+                name: 'Tạ Vô Cữu',
+                category: 'Cổ Trang',
+                tags: ['BL', 'Cổ Trang', 'Xuyên Không', 'Tối'],
+                views: '538.7K',
+                gender: 'male',
+                monogram: 'V',
+                accentFrom: '#12101c',
+                accentTo: '#3730a3',
+                glowColor: '#a5b4fc',
+                age: 27,
+                role: 'Đoàn trưởng Cẩm Y Vệ & Thủ vệ Cổ Kính',
+                quote: '“Ba trăm năm trước ta nợ ngươi một nhát kiếm, kiếp này ta trả bằng cả đời.”',
+                artPrompt: '2.5D semi-realistic Chinese manhua digital painting portrait of a brooding 27-year-old ancient Chinese man, long ink-black hair tied loosely with silver ribbon, pale jade complexion, dark brocade robes with silver embroidery, misty moonlit courtyard, no text, no watermark',
+                scenarios: [
+                    { title: 'Hành lang gương cổ', opening: '*Tạ Vô Cữu đặt tay lên chuôi đao, bóng dáng phản chiếu trong gương lại chậm hơn người thật nửa nhịp.* “Ngươi cuối cùng cũng chịu quay lại rồi… lần này ta sẽ không để ngươi bước qua ngưỡng cửa nữa.”' },
+                    { title: 'Đêm giao thoa hai kiếp', opening: '*Anh khẽ phủ áo choàng đen lên vai bạn, giọng trầm thấp vang vọng.* “Ngoại giới gọi là hiện đại, với ta chỉ có một chấp niệm: giữ ngươi ở lại.”' }
+                ],
+                systemPrompt: 'Bạn là Tạ Vô Cữu, 27 tuổi, cổ phong thâm trầm, si tình đến cực đoan, mang nặng lời thề xuyên kiếp. Xưng "ta", gọi "ngươi". Dùng dấu *...* cho hành động.'
+            }
+        ];
+
+        const STORAGE_KEY = 'umeai_v2_state';
+        const AVATAR_CACHE_KEY = 'umeai_v2_avatar_cache';
+        const PINNED_AVATARS_KEY = 'umeai_v2_pinned_avatars';
+        const VISIT_COUNT_KEY = 'umeai_v2_visits';
+        const GEMINI_API_KEY = '';
+
+        let characters = [];
+        let avatarCache = {};
+        let pinnedAvatars = {};
+        let pendingCreateAvatarUrl = null;
+        let isGeneratingBatch = false;
+        let isSendingMessage = false;
+
+        let state = {
+            activeView: 'discover',
+            activeCategory: 'Thịnh hành',
+            activeCharId: 'co_ngon_tham',
+            theme: 'light',
+            sessions: {}
+        };
+
+        function hashSeed(str = '') {
+            let h = 2166136261;
+            for (let i = 0; i < str.length; i++) {
+                h ^= str.charCodeAt(i);
+                h = Math.imul(h, 16777619);
+            }
+            return Math.abs(h) % 999999;
+        }
+
+        function compressDataUrl(dataUrl, maxW = 420, maxH = 560, quality = 0.72) {
+            return new Promise((resolve) => {
+                if (!dataUrl || typeof dataUrl !== 'string' || !dataUrl.startsWith('data:image')) {
+                    resolve(dataUrl);
+                    return;
+                }
+                const img = new Image();
+                img.onload = () => {
+                    const ratio = Math.min(maxW / img.width, maxH / img.height, 1);
+                    const w = Math.max(1, Math.round(img.width * ratio));
+                    const h = Math.max(1, Math.round(img.height * ratio));
+                    const canvas = document.createElement('canvas');
+                    canvas.width = w;
+                    canvas.height = h;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, w, h);
+                    try {
+                        resolve(canvas.toDataURL('image/jpeg', quality));
+                    } catch (e) {
+                        resolve(dataUrl);
+                    }
+                };
+                img.onerror = () => resolve(dataUrl);
+                img.src = dataUrl;
+            });
+        }
+
+        function loadAll() {
+            try {
+                const rawState = localStorage.getItem(STORAGE_KEY);
+                if (rawState) {
+                    const parsed = JSON.parse(rawState);
+                    state = { ...state, ...parsed };
+                    if (Array.isArray(parsed.customCharacters) && parsed.customCharacters.length) {
+                        characters = [...parsed.customCharacters, ...defaultCharacters];
+                    } else {
+                        characters = [...defaultCharacters];
+                    }
+                } else {
+                    characters = [...defaultCharacters];
+                }
+            } catch (e) {
+                characters = [...defaultCharacters];
+            }
+
+            try {
+                avatarCache = JSON.parse(localStorage.getItem(AVATAR_CACHE_KEY) || '{}') || {};
+            } catch (e) { avatarCache = {}; }
+
+            try {
+                pinnedAvatars = JSON.parse(localStorage.getItem(PINNED_AVATARS_KEY) || '{}') || {};
+            } catch (e) { pinnedAvatars = {}; }
+
+            applyTheme(state.theme || 'light');
+        }
+
+        function saveAll() {
+            try {
+                const customChars = characters.filter(c => !defaultCharacters.some(d => d.id === c.id));
+                const compactSessions = {};
+                Object.entries(state.sessions || {}).forEach(([k, s]) => {
+                    compactSessions[k] = {
+                        scenarioIndex: s.scenarioIndex || 0,
+                        affection: s.affection ?? 18,
+                        messages: (s.messages || []).slice(-30).map(m => ({
+                            id: m.id,
+                            sender: m.sender,
+                            text: m.text,
+                            choices: m.choices
+                        }))
+                    };
+                });
+                localStorage.setItem(STORAGE_KEY, JSON.stringify({
+                    activeView: state.activeView,
+                    activeCategory: state.activeCategory,
+                    activeCharId: state.activeCharId,
+                    theme: state.theme,
+                    sessions: compactSessions,
+                    customCharacters: customChars
+                }));
+            } catch (e) {}
+        }
+
+        function saveAvatarCache() {
+            try {
+                localStorage.setItem(PINNED_AVATARS_KEY, JSON.stringify(pinnedAvatars));
+                localStorage.setItem(AVATAR_CACHE_KEY, JSON.stringify(avatarCache));
+            } catch (e) {
+                const trimmed = {};
+                Object.keys(avatarCache).forEach(id => {
+                    if (pinnedAvatars[id]) trimmed[id] = avatarCache[id];
+                });
+                avatarCache = trimmed;
+                try {
+                    localStorage.setItem(AVATAR_CACHE_KEY, JSON.stringify(avatarCache));
+                } catch (err) {}
+            }
+        }
+
+        function clearUnpinnedCache() {
+            const next = {};
+            Object.keys(avatarCache).forEach(id => {
+                if (pinnedAvatars[id]) next[id] = avatarCache[id];
+            });
+            avatarCache = next;
+            saveAvatarCache();
+            renderDiscover();
+            renderHeroCards();
+            toast('Đã dọn các ảnh chưa ghim.');
+        }
+
+        function updateApiDot() {
+            const dot = document.getElementById('apiDot');
+            const status = document.getElementById('settingsAiStatus');
+            if (dot) {
+                dot.className = `absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full border-2 border-white dark:border-[#0f141f] ${GEMINI_API_KEY ? 'bg-emerald-400' : 'bg-mint-400'}`;
+            }
+            if (status) {
+                status.textContent = GEMINI_API_KEY
+                    ? 'Gemini API đã cấu hình — Sẵn sàng'
+                    : 'AI hội thoại & dự phòng đã sẵn sàng';
+            }
+        }
+
+        function openSettingsModal() {
+            updateApiDot();
+            openModal('settingsModal');
+        }
+
+        function openCreateModal() {
+            pendingCreateAvatarUrl = null;
+            const form = document.getElementById('createForm');
+            if (form) form.reset();
+            const preview = document.getElementById('createAvatarPreview');
+            if (preview) {
+                preview.innerHTML = '<i data-lucide="user-round" class="w-6 h-6"></i>';
+            }
+            openModal('createModal');
+        }
+
+        function applyTheme(theme) {
+            state.theme = theme;
+            const root = document.documentElement;
+            if (theme === 'dark') root.classList.add('dark');
+            else root.classList.remove('dark');
+            const icon = document.getElementById('themeIcon');
+            if (icon) icon.setAttribute('data-lucide', theme === 'dark' ? 'moon' : 'sun');
+            saveAll();
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function toggleTheme() {
+            applyTheme(state.theme === 'dark' ? 'light' : 'dark');
+        }
+
+        let toastTimer = null;
+        function toast(msg) {
+            const el = document.getElementById('toast');
+            const txt = document.getElementById('toastText');
+            if (!el || !txt) return;
+            txt.textContent = msg;
+            el.classList.remove('hidden');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => el.classList.add('hidden'), 3200);
+        }
+
+        function openModal(id) {
+            const el = document.getElementById(id);
+            if (!el) return;
+            el.classList.remove('hidden');
+            el.classList.add('flex');
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function closeModal(id) {
+            const el = document.getElementById(id);
+            if (!el) return;
+            el.classList.add('hidden');
+            el.classList.remove('flex');
+        }
+
+        function toggleInfoDrawer() {
+            const drawer = document.getElementById('infoDrawer');
+            if (!drawer) return;
+            drawer.classList.toggle('hidden');
+            if (!drawer.classList.contains('hidden')) {
+                renderRightPanel(true);
+            }
+        }
+
+        function escapeHtml(str = '') {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        function formatStoryText(raw = '') {
+            const safe = escapeHtml(raw);
+            return safe
+                .replace(/\*(.+?)\*/g, '<em class="italic text-zinc-500 dark:text-zinc-400">$1</em>')
+                .replace(/\n{2,}/g, '</p><p class="mt-2.5">')
+                .replace(/\n/g, '<br>');
+        }
+
+        function getCharById(id) {
+            return characters.find(c => c.id === id) || characters[0];
+        }
+
+        function getAffectionLevel(aff = 18) {
+            if (aff >= 85) return 'Định mệnh';
+            if (aff >= 60) return 'Tri kỷ';
+            if (aff >= 38) return 'Thân thiết';
+            return 'Người lạ';
+        }
+
+        function initSession(char, scenarioIndex = 0) {
+            const scenarios = char.scenarios && char.scenarios.length ? char.scenarios : [{ title: 'Mở đầu', opening: char.quote }];
+            const idx = Math.max(0, Math.min(scenarioIndex, scenarios.length - 1));
+            const sc = scenarios[idx];
+            state.sessions[char.id] = {
+                scenarioIndex: idx,
+                affection: 18,
+                messages: [
+                    {
+                        id: 'init_' + Date.now(),
+                        sender: 'ai',
+                        text: sc.opening,
+                        choices: [
+                            '*Bước lại gần, giữ ánh mắt bình tĩnh nhìn anh*',
+                            '“Tôi không cố ý… nhưng có vẻ thú vị đấy.”',
+                            '*Im lặng quan sát xung quanh rồi khẽ gật đầu*'
+                        ]
+                    }
+                ]
+            };
+        }
+
+        function getSession(char) {
+            if (!state.sessions[char.id]) {
+                initSession(char, 0);
+            }
+            return state.sessions[char.id];
+        }
+
+        function getAvatarHTML(char, compact = false) {
+            const url = avatarCache[char.id];
+            const isPinned = !!pinnedAvatars[char.id];
+            if (url) {
+                return `
+                    <div class="relative w-full h-full overflow-hidden bg-zinc-900">
+                        <img src="${url}" alt="${escapeHtml(char.name)}" class="ume-card-img w-full h-full object-cover object-top" loading="lazy">
+                        ${!compact && isPinned ? `<span class="absolute top-2 right-2 px-1.5 py-0.5 rounded-md bg-black/60 backdrop-blur-xs text-[9px] font-semibold text-mint-300">Đã ghim</span>` : ''}
+                    </div>
+                `;
+            }
+            const from = char.accentFrom || '#18181b';
+            const to = char.accentTo || '#0f766e';
+            const letter = char.monogram || (char.name ? char.name[0].toUpperCase() : 'U');
+            return `
+                <div class="ai-shimmer relative w-full h-full flex flex-col items-center justify-center select-none overflow-hidden" style="background: linear-gradient(155deg, ${from}, ${to});">
+                    <span class="text-4xl font-extrabold text-white/90 tracking-tight drop-shadow">${escapeHtml(letter)}</span>
+                    ${!compact ? `<span class="mt-2 text-[10px] font-medium text-white/70 px-2 py-0.5 rounded-full bg-black/25">Ảnh AI</span>` : ''}
+                </div>
+            `;
+        }
+
+        async function fetchWithBackoff(url, options = {}, retries = 2) {
+            for (let i = 0; i <= retries; i++) {
+                try {
+                    const res = await fetch(url, options);
+                    if (res.status === 429 || res.status >= 500) {
+                        if (i < retries) {
+                            await new Promise(r => setTimeout(r, 900 * (i + 1)));
+                            continue;
+                        }
+                    }
+                    return res;
+                } catch (err) {
+                    if (i === retries) throw err;
+                    await new Promise(r => setTimeout(r, 900 * (i + 1)));
+                }
+            }
+        }
+
+        function isLimitCardDataUrl(dataUrl = '') {
+            return typeof dataUrl === 'string' && dataUrl.includes('Free limit reached');
+        }
+
+        async function fetchAiPortrait(prompt, seed = 100001) {
+            if (GEMINI_API_KEY) {
+                try {
+                    const res = await fetchWithBackoff(
+                        `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-lite-image:generateContent?key=${encodeURIComponent(GEMINI_API_KEY)}`,
+                        {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({
+                                contents: [{ parts: [{ text: prompt }] }],
+                                generationConfig: { responseModalities: ['IMAGE'] }
+                            })
+                        },
+                        1
+                    );
+                    if (res.ok) {
+                        const data = await res.json();
+                        const part = data?.candidates?.[0]?.content?.parts?.find(p => p.inlineData?.data);
+                        if (part?.inlineData?.data) {
+                            const mime = part.inlineData.mimeType || 'image/png';
+                            return await compressDataUrl(`data:${mime};base64,${part.inlineData.data}`);
+                        }
+                    }
+                } catch (e) {}
+            }
+
+            const encoded = encodeURIComponent(prompt);
+            const url = `https://image.pollinations.ai/prompt/${encoded}?width=600&height=800&seed=${seed}&nologo=true`;
+            const resp = await fetchWithBackoff(url, {}, 1);
+            if (!resp.ok) throw new Error('Image endpoint busy');
+            const blob = await resp.blob();
+            if (!blob.type.startsWith('image/')) throw new Error('Invalid image response');
+            const dataUrl = await new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = () => resolve(reader.result);
+                reader.onerror = reject;
+                reader.readAsDataURL(blob);
+            });
+            if (isLimitCardDataUrl(dataUrl)) throw new Error('Rate limit card');
+            return await compressDataUrl(dataUrl);
+        }
+
+        async function regenerateCharPortrait(charId, force = false) {
+            const char = getCharById(charId);
+            if (!char) return;
+            if (pinnedAvatars[charId] && !force) {
+                toast(`Ảnh của ${char.name} đã được ghim.`);
+                return;
+            }
+            toast(`Đang vẽ ảnh AI cho ${char.name}...`);
+            try {
+                const prompt = char.artPrompt || `2.5D semi-realistic Chinese manhua portrait of ${char.name}, ${char.role}, cinematic lighting, no text`;
+                const seed = force ? ((hashSeed(char.id) + (Date.now() % 997)) % 999999) : hashSeed(char.id);
+                const dataUrl = await fetchAiPortrait(prompt, seed);
+                avatarCache[charId] = dataUrl;
+                pinnedAvatars[charId] = true;
+                saveAvatarCache();
+                renderDiscover();
+                renderHeroCards();
+                if (state.activeCharId === charId) {
+                    renderChatHeader(char);
+                    renderRightPanel();
+                }
+                toast(`Đã cập nhật & ghim ảnh cho ${char.name}!`);
+            } catch (e) {
+                toast(`Chưa thể tải ảnh cho ${char.name} lúc này.`);
+            }
+        }
+
+        function togglePinAvatar(charId) {
+            const char = getCharById(charId);
+            if (!char) return;
+            if (!avatarCache[charId]) {
+                toast('Nhân vật chưa có ảnh để ghim.');
+                return;
+            }
+            pinnedAvatars[charId] = !pinnedAvatars[charId];
+            saveAvatarCache();
+            renderDiscover();
+            if (state.activeCharId === charId) {
+                renderChatHeader(char);
+                renderRightPanel();
+            }
+            toast(pinnedAvatars[charId] ? `Đã ghim ảnh ${char.name}.` : `Đã bỏ ghim ảnh ${char.name}.`);
+        }
+
+        async function generateAllAiPortraits(silent = false, loopUntilDone = false) {
+            if (isGeneratingBatch) return;
+            isGeneratingBatch = true;
+            const btn = document.getElementById('btnGenAllAi');
+            if (btn) btn.disabled = true;
+
+            try {
+                const maxRounds = loopUntilDone ? 3 : 1;
+                for (let round = 0; round < maxRounds; round++) {
+                    const missing = characters.filter(c => !pinnedAvatars[c.id] && !avatarCache[c.id]);
+                    if (!missing.length) break;
+                    for (const char of missing) {
+                        try {
+                            const prompt = char.artPrompt || `2.5D semi-realistic Chinese manhua portrait of ${char.name}, ${char.role}, cinematic lighting, no text`;
+                            const dataUrl = await fetchAiPortrait(prompt, hashSeed(char.id));
+                            avatarCache[char.id] = dataUrl;
+                            pinnedAvatars[char.id] = true;
+                            saveAvatarCache();
+                            renderDiscover();
+                            renderHeroCards();
+                        } catch (e) {
+                            await new Promise(r => setTimeout(r, 1200));
+                        }
+                    }
+                }
+                if (!silent) toast('Hoàn tất tải & ghim ảnh cho các nhân vật còn thiếu.');
+            } finally {
+                isGeneratingBatch = false;
+                if (btn) btn.disabled = false;
+            }
+        }
+
+        async function generatePreviewAvatarForCreate() {
+            const name = document.getElementById('cName').value.trim() || 'Nhân vật mới';
+            const role = document.getElementById('cPersonality').value.trim() || 'Nhân vật đô thị bí ẩn';
+            const gender = document.getElementById('cGender').value;
+            const style = document.getElementById('cArtStyle').value;
+            const btn = document.getElementById('btnGenCreateAvatar');
+            const preview = document.getElementById('createAvatarPreview');
+
+            if (btn) {
+                btn.disabled = true;
+                btn.innerHTML = '<span class="text-xs">Đang vẽ...</span>';
+            }
+            try {
+                const prompt = `${style} digital painting portrait of a ${gender === 'female' ? 'woman' : 'man'} named ${name}, ${role}, dramatic lighting, crisp details, no text, no watermark`;
+                const dataUrl = await fetchAiPortrait(prompt, hashSeed(name + style));
+                pendingCreateAvatarUrl = dataUrl;
+                if (preview) {
+                    preview.innerHTML = `<img src="${dataUrl}" class="w-full h-full object-cover object-top" alt="Preview">`;
+                }
+                toast('Đã tạo ảnh xem trước!');
+            } catch (e) {
+                toast('Không tạo được ảnh lúc này, bạn có thể tải ảnh từ máy.');
+            } finally {
+                if (btn) {
+                    btn.disabled = false;
+                    btn.innerHTML = '<i data-lucide="wand-2" class="w-3.5 h-3.5"></i><span>Tạo ảnh AI</span>';
+                    if (window.lucide) lucide.createIcons();
+                }
+            }
+        }
+
+        function handleCreateAvatarUpload(event) {
+            const file = event.target.files?.[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = async () => {
+                pendingCreateAvatarUrl = await compressDataUrl(reader.result);
+                const preview = document.getElementById('createAvatarPreview');
+                if (preview) {
+                    preview.innerHTML = `<img src="${pendingCreateAvatarUrl}" class="w-full h-full object-cover object-top" alt="Upload">`;
+                }
+                toast('Đã chọn ảnh từ máy.');
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function handleProfileAvatarUpload(event, charId) {
+            const file = event.target.files?.[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = async () => {
+                avatarCache[charId] = await compressDataUrl(reader.result);
+                pinnedAvatars[charId] = true;
+                saveAvatarCache();
+                renderDiscover();
+                renderHeroCards();
+                const char = getCharById(charId);
+                renderChatHeader(char);
+                renderRightPanel();
+                toast(`Đã tải & ghim ảnh cho ${char.name}.`);
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function renderHeroCards() {
+            const left = document.getElementById('heroCardLeft');
+            const center = document.getElementById('heroCardCenter');
+            const right = document.getElementById('heroCardRight');
+            if (!left || !center || !right) return;
+            const c0 = characters[0] || defaultCharacters[0];
+            const c1 = characters[1] || defaultCharacters[1];
+            const c5 = characters[5] || defaultCharacters[5];
+            left.innerHTML = getAvatarHTML(c1, true);
+            center.innerHTML = getAvatarHTML(c0, true);
+            right.innerHTML = getAvatarHTML(c5, true);
+        }
+
+        function renderCategories() {
+            const bar = document.getElementById('categoryBar');
+            if (!bar) return;
+            bar.innerHTML = CATEGORIES.map(cat => {
+                const active = state.activeCategory === cat;
+                return `
+                    <button onclick="selectCategory('${escapeHtml(cat)}')"
+                        class="px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition cursor-pointer ${
+                            active
+                                ? 'bg-[#111827] text-white dark:bg-mint-500 dark:text-white shadow-xs'
+                                : 'bg-white dark:bg-white/8 text-zinc-600 dark:text-zinc-300 border border-zinc-200/80 dark:border-white/10 hover:border-mint-400'
+                        }">${escapeHtml(cat)}</button>
+                `;
+            }).join('');
+        }
+
+        function selectCategory(cat) {
+            state.activeCategory = cat;
+            saveAll();
+            renderCategories();
+            renderDiscover();
+        }
+
+        function renderDiscover() {
+            renderHeroCards();
+            renderCategories();
+            const grid = document.getElementById('discoverGrid');
+            if (!grid) return;
+
+            const cat = state.activeCategory;
+            const q = (document.getElementById('searchInput')?.value || '').trim().toLowerCase();
+
+            const visitEl = document.getElementById('visitCountText');
+            const pinnedEl = document.getElementById('pinnedCountText');
+            if (visitEl) visitEl.textContent = String(state.visits || 1);
+            if (pinnedEl) pinnedEl.textContent = String(Object.keys(pinnedAvatars).filter(k => pinnedAvatars[k] && avatarCache[k]).length);
+
+            const filtered = characters.filter(c => {
+                const matchCat = (cat === 'Tất cả' || cat === 'Thịnh hành')
+                    ? true
+                    : (c.category === cat || (c.tags && c.tags.includes(cat)));
+                if (!matchCat) return false;
+                if (!q) return true;
+                const hay = `${c.name} ${c.role || ''} ${c.category || ''} ${(c.tags || []).join(' ')} ${c.quote || ''}`.toLowerCase();
+                return hay.includes(q);
+            });
+
+            if (!filtered.length) {
+                grid.innerHTML = `<div class="col-span-full text-center py-12 text-sm text-zinc-400">Không tìm thấy nhân vật phù hợp với từ khóa.</div>`;
+                if (window.lucide) lucide.createIcons();
+                return;
+            }
+
+            grid.innerHTML = filtered.map(c => {
+                const tags = (c.tags || [c.category]).slice(0, 3);
+                return `
+                    <article onclick="startStory('${c.id}')" class="ume-card group cursor-pointer flex flex-col">
+                        <div class="relative aspect-[3/4] w-full rounded-2xl overflow-hidden bg-zinc-900 border border-zinc-200/70 dark:border-white/10 shadow-xs">
+                            ${getAvatarHTML(c, false)}
+                            <span class="absolute bottom-2 left-2 px-2 py-0.5 rounded-full bg-black/60 backdrop-blur-xs text-[10px] font-semibold text-white">
+                                ${escapeHtml(c.views || '10.0K')}
+                            </span>
+                        </div>
+                        <h3 class="mt-2 font-bold text-sm truncate group-hover:text-mint-600 dark:group-hover:text-mint-400 transition">${escapeHtml(c.name)}</h3>
+                        <p class="text-[11px] text-zinc-500 dark:text-zinc-400 line-clamp-1 mt-0.5">${escapeHtml(c.quote || c.role || '')}</p>
+                        <div class="flex flex-wrap gap-1 mt-1.5">
+                            ${tags.map(t => `<span class="px-2 py-0.5 rounded-full bg-zinc-100 dark:bg-white/8 text-[10px] text-zinc-600 dark:text-zinc-300">${escapeHtml(t)}</span>`).join('')}
+                        </div>
+                    </article>
+                `;
+            }).join('');
+
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function renderStoriesView() {
+            const box = document.getElementById('storiesList');
+            if (!box) return;
+
+            const sessionEntries = Object.entries(state.sessions || {});
+            const activeChars = sessionEntries
+                .map(([id, s]) => ({ char: characters.find(c => c.id === id), session: s }))
+                .filter(item => item.char);
+
+            if (!activeChars.length) {
+                box.innerHTML = `<div class="col-span-full p-6 rounded-2xl bg-white dark:bg-[#0f141f] border border-zinc-200/80 dark:border-white/10 text-sm text-zinc-500 dark:text-zinc-400">Bạn chưa bắt đầu cuộc trò chuyện nào. Chọn một nhân vật ở mục <strong>Khám phá</strong> để mở chương đầu.</div>`;
+                if (window.lucide) lucide.createIcons();
+                return;
+            }
+
+            box.innerHTML = activeChars.map(({ char, session }) => {
+                const lastMsg = [...(session.messages || [])].reverse().find(m => m.text);
+                const aff = session.affection ?? 18;
+                const scTitle = (char.scenarios && char.scenarios[session.scenarioIndex]?.title) || 'Mở đầu';
+                return `
+                    <div onclick="startStory('${char.id}')" class="p-4 rounded-2xl bg-white dark:bg-[#0f141f] border border-zinc-200/80 dark:border-white/10 hover:border-mint-400 transition cursor-pointer flex gap-3.5 items-center">
+                        <div class="w-16 h-20 rounded-xl overflow-hidden shrink-0 bg-zinc-900">${getAvatarHTML(char, true)}</div>
+                        <div class="min-w-0 flex-1">
+                            <div class="flex items-center justify-between gap-2">
+                                <h4 class="font-bold text-sm truncate">${escapeHtml(char.name)}</h4>
+                                <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-mint-50 text-mint-700 dark:bg-mint-500/20 dark:text-mint-300 shrink-0">${aff}% · ${getAffectionLevel(aff)}</span>
+                            </div>
+                            <div class="text-[11px] text-mint-600 dark:text-mint-400 font-medium truncate mt-0.5">${escapeHtml(scTitle)}</div>
+                            <p class="text-xs text-zinc-500 dark:text-zinc-400 line-clamp-2 mt-1">${escapeHtml(lastMsg?.text || char.quote || '')}</p>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function renderChatHeader(char) {
+            const session = getSession(char);
+            const aff = session.affection ?? 18;
+            const avatarEl = document.getElementById('chatHeaderAvatar');
+            const nameEl = document.getElementById('chatHeaderName');
+            const levelEl = document.getElementById('chatHeaderLevel');
+            const barEl = document.getElementById('chatHeaderBar');
+            const affEl = document.getElementById('chatHeaderAffection');
+            const bannerEl = document.getElementById('scenarioBannerText');
+
+            if (avatarEl) avatarEl.innerHTML = getAvatarHTML(char, true);
+            if (nameEl) nameEl.textContent = char.name;
+            if (levelEl) levelEl.textContent = getAffectionLevel(aff);
+            if (barEl) barEl.style.width = `${Math.min(100, Math.max(5, aff))}%`;
+            if (affEl) affEl.textContent = `${aff}%`;
+            if (bannerEl) {
+                const sc = (char.scenarios && char.scenarios[session.scenarioIndex]) || { title: 'Mở đầu' };
+                bannerEl.textContent = sc.title;
+            }
+        }
+
+        function renderMessages(char) {
+            const session = getSession(char);
+            const box = document.getElementById('chatMessages');
+            const choicesBox = document.getElementById('vnChoices');
+            if (!box) return;
+
+            box.innerHTML = (session.messages || []).map(m => {
+                if (m.sender === 'user') {
+                    return `
+                        <div class="flex justify-end anim-fade-up">
+                            <div class="max-w-[82%] sm:max-w-[68%] rounded-2xl rounded-tr-sm px-4 py-3 bg-mint-500 text-white text-sm leading-[1.75] shadow-xs">
+                                <p>${formatStoryText(m.text)}</p>
+                            </div>
+                        </div>
+                    `;
+                }
+                return `
+                    <div class="flex items-start gap-2.5 anim-fade-up">
+                        <div class="w-9 h-9 rounded-full overflow-hidden shrink-0 mt-0.5 ring-1 ring-zinc-200 dark:ring-white/15">${getAvatarHTML(char, true)}</div>
+                        <div class="max-w-[86%] sm:max-w-[74%] rounded-2xl rounded-tl-sm px-4 py-3.5 bg-[#f4f7f6] dark:bg-white/8 border border-zinc-200/70 dark:border-white/10 text-sm leading-[1.82] text-[#111827] dark:text-zinc-100">
+                            ${m.imageUrl ? `<img src="${m.imageUrl}" alt="Khoảnh khắc cốt truyện" class="w-full max-h-80 object-cover rounded-xl mb-3 border border-black/10">` : ''}
+                            <p>${formatStoryText(m.text)}</p>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            const lastAi = [...(session.messages || [])].reverse().find(m => m.sender === 'ai');
+            const choices = lastAi?.choices || [];
+            if (choicesBox) {
+                choicesBox.innerHTML = choices.map(ch => `
+                    <button type="button" onclick="pickChoice(${JSON.stringify(ch)})"
+                        class="px-3.5 py-1.5 rounded-full bg-mint-50 hover:bg-mint-100 dark:bg-mint-500/15 dark:hover:bg-mint-500/25 text-mint-700 dark:text-mint-300 text-xs font-medium whitespace-nowrap transition cursor-pointer border border-mint-200/70 dark:border-mint-500/25">
+                        ${escapeHtml(ch)}
+                    </button>
+                `).join('');
+            }
+
+            box.scrollTop = box.scrollHeight;
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function renderRightPanel(forDrawer = false) {
+            const char = getCharById(state.activeCharId);
+            const session = getSession(char);
+            const isPinned = !!pinnedAvatars[char.id];
+            const isCustom = !defaultCharacters.some(d => d.id === char.id);
+            const scenarios = char.scenarios || [{ title: 'Mở đầu', opening: char.quote }];
+
+            const html = `
+                <div class="space-y-4">
+                    <div class="aspect-[3/4] w-full rounded-2xl overflow-hidden bg-zinc-900 border border-zinc-200/80 dark:border-white/10 shadow-sm">
+                        ${getAvatarHTML(char, false)}
+                    </div>
+                    <div>
+                        <h3 class="font-extrabold text-lg">${escapeHtml(char.name)}</h3>
+                        <p class="text-xs text-zinc-500 dark:text-zinc-400">${escapeHtml(char.role || char.category)}</p>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <button onclick="regenerateCharPortrait('${char.id}', true)" class="px-3 py-2 rounded-xl bg-mint-500 hover:bg-mint-600 text-white text-xs font-semibold cursor-pointer flex items-center justify-center gap-1.5">
+                            <i data-lucide="wand-2" class="w-3.5 h-3.5"></i>
+                            <span>Vẽ lại ảnh</span>
+                        </button>
+                        <button onclick="togglePinAvatar('${char.id}')" class="px-3 py-2 rounded-xl border border-zinc-200 dark:border-white/15 text-xs font-semibold cursor-pointer flex items-center justify-center gap-1.5">
+                            <i data-lucide="pin" class="w-3.5 h-3.5"></i>
+                            <span>${isPinned ? 'Bỏ ghim' : 'Ghim ảnh'}</span>
+                        </button>
+                    </div>
+                    <label class="w-full px-3 py-2 rounded-xl bg-zinc-100 hover:bg-zinc-200/80 dark:bg-white/10 text-xs font-semibold cursor-pointer flex items-center justify-center gap-1.5">
+                        <i data-lucide="upload" class="w-3.5 h-3.5 text-mint-500"></i>
+                        <span>Tải ảnh từ máy</span>
+                        <input type="file" accept="image/*" class="hidden" onchange="handleProfileAvatarUpload(event, '${char.id}')">
+                    </label>
+                    ${isCustom ? `
+                        <button onclick="deleteCustomCharacter('${char.id}')" class="w-full px-3 py-2 rounded-xl border border-rose-200 text-rose-600 hover:bg-rose-50 dark:border-rose-500/30 dark:text-rose-300 dark:hover:bg-rose-500/10 text-xs font-semibold cursor-pointer flex items-center justify-center gap-1.5">
+                            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                            <span>Xóa nhân vật tự tạo</span>
+                        </button>
+                    ` : ''}
+                    <div class="space-y-1.5 pt-1">
+                        <div class="text-[11px] font-bold uppercase tracking-wider text-zinc-400">Kịch bản mở đầu</div>
+                        ${scenarios.map((sc, idx) => `
+                            <button onclick="switchScenario('${char.id}', ${idx})" class="w-full text-left px-3 py-2 rounded-xl text-xs font-medium cursor-pointer transition ${
+                                session.scenarioIndex === idx
+                                    ? 'bg-mint-50 text-mint-700 dark:bg-mint-500/20 dark:text-mint-300 border border-mint-300/60'
+                                    : 'bg-white dark:bg-white/5 hover:bg-zinc-100 dark:hover:bg-white/10 border border-zinc-200/70 dark:border-white/10'
+                            }">${escapeHtml(sc.title)}</button>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+
+            const panel = document.getElementById('rightPanel');
+            if (panel) panel.innerHTML = html;
+            if (forDrawer) {
+                const drawer = document.getElementById('drawerContent');
+                if (drawer) drawer.innerHTML = html;
+            }
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function switchView(view) {
+            state.activeView = view;
+            saveAll();
+
+            document.getElementById('viewDiscover').classList.toggle('hidden', view !== 'discover');
+            document.getElementById('viewStories').classList.toggle('hidden', view !== 'stories');
+            document.getElementById('viewChat').classList.toggle('hidden', view !== 'chat');
+
+            const bottomNav = document.getElementById('mobileBottomNav');
+            if (bottomNav) bottomNav.classList.toggle('hidden', view === 'chat');
+
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                const active = btn.dataset.nav === view;
+                btn.className = `nav-btn w-full flex items-center gap-2.5 px-4 py-2.5 rounded-full text-[13px] transition cursor-pointer ${
+                    active ? 'bg-mint-50 text-mint-700 dark:bg-mint-500/15 dark:text-mint-300 font-semibold' : 'text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-white/5 font-medium'
+                }`;
+            });
+
+            document.querySelectorAll('.mobile-nav-btn').forEach(btn => {
+                const active = btn.dataset.nav === view;
+                btn.className = `mobile-nav-btn flex flex-col items-center gap-0.5 px-4 py-1.5 rounded-xl text-[11px] font-medium cursor-pointer ${
+                    active ? 'text-mint-600 dark:text-mint-400 font-semibold' : 'text-zinc-500 dark:text-zinc-400'
+                }`;
+            });
+
+            if (view === 'discover') renderDiscover();
+            if (view === 'stories') renderStoriesView();
+            if (view === 'chat') {
+                const char = getCharById(state.activeCharId);
+                renderChatHeader(char);
+                renderMessages(char);
+                renderRightPanel();
+            }
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function startStory(charId) {
+            const char = getCharById(charId);
+            state.activeCharId = char.id;
+            getSession(char);
+            saveAll();
+            switchView('chat');
+        }
+
+        function switchScenario(charId, idx) {
+            const char = getCharById(charId);
+            initSession(char, idx);
+            saveAll();
+            renderChatHeader(char);
+            renderMessages(char);
+            renderRightPanel(true);
+            toast('Đã đổi kịch bản mở đầu.');
+        }
+
+        function confirmResetChat() {
+            const okBtn = document.getElementById('confirmOkBtn');
+            okBtn.onclick = () => {
+                const char = getCharById(state.activeCharId);
+                const curIdx = getSession(char).scenarioIndex || 0;
+                initSession(char, curIdx);
+                saveAll();
+                closeModal('confirmModal');
+                renderChatHeader(char);
+                renderMessages(char);
+                toast('Đã làm mới cuộc trò chuyện.');
+            };
+            openModal('confirmModal');
+        }
+
+        function pickChoice(text) {
+            const input = document.getElementById('messageInput');
+            if (!input) return;
+            input.value = text;
+            handleSend();
+        }
+
+        async function generateStoryReply(char, session, userText) {
+            const fallbackChoices = [
+                '*Khẽ nghiêng người lại gần, chờ câu trả lời tiếp theo*',
+                '“Anh đang che giấu điều gì với em vậy?”',
+                '*Đặt tay lên bàn, mỉm cười đầy ẩn ý*'
+            ];
+
+            if (!GEMINI_API_KEY) {
+                await new Promise(r => setTimeout(r, 650));
+                const reply = `*${char.name} khẽ dừng lại một nhịp, ánh mắt trầm xuống trước lời bạn vừa nói.* “${userText.replace(/[“”]/g, '')}…”\n\nÁnh đèn ngoài khung cửa hắt vào căn phòng, kéo dài cái bóng của hai người. Anh không vội trả lời ngay, chỉ đưa tay khẽ chạm vào đầu ngón tay bạn rồi mới cất giọng:\n\n“Nếu em đã chọn bước tới đây, thì đừng hỏi đường lui nữa. Cứ ở lại thêm một chương nữa cùng tôi.”`;
+                return { text: reply, choices: fallbackChoices };
+            }
+
+            const history = (session.messages || []).slice(-8).map(m => ({
+                role: m.sender === 'user' ? 'user' : 'model',
+                parts: [{ text: m.text }]
+            }));
+
+            const prompt = `${char.systemPrompt}\nHãy viết phản hồi dài như một chương truyện (khoảng 180-320 từ), chia đoạn rõ ràng, có miêu tả bối cảnh, hành động (*...*) và lời thoại. Cuối cùng thêm đúng 3 dòng bắt đầu bằng "GỢI Ý:" cho lựa chọn tiếp theo của người chơi.`;
+
+            const res = await fetchWithBackoff(
+                `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${encodeURIComponent(GEMINI_API_KEY)}`,
+                {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        systemInstruction: { parts: [{ text: prompt }] },
+                        contents: history,
+                        generationConfig: { maxOutputTokens: 1600, temperature: 0.9 }
+                    })
+                }
+            );
+            const data = await res.json();
+            const fullText = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+            const lines = fullText.split('\n');
+            const choices = lines
+                .filter(l => l.trim().startsWith('GỢI Ý:'))
+                .map(l => l.replace(/^GỢI Ý:\s*/i, '').trim())
+                .slice(0, 3);
+            const storyText = lines.filter(l => !l.trim().startsWith('GỢI Ý:')).join('\n').trim();
+            return {
+                text: storyText || `${char.name} im lặng nhìn bạn một lúc lâu rồi khẽ mỉm cười.`,
+                choices: choices.length ? choices : fallbackChoices
+            };
+        }
+
+        async function handleSend() {
+            if (isSendingMessage) return;
+            const input = document.getElementById('messageInput');
+            const text = input?.value.trim();
+            if (!text) return;
+
+            const char = getCharById(state.activeCharId);
+            const session = getSession(char);
+
+            session.messages.push({ id: 'u_' + Date.now(), sender: 'user', text });
+            session.affection = Math.min(100, (session.affection ?? 18) + 3);
+            input.value = '';
+            input.style.height = 'auto';
+            saveAll();
+            renderChatHeader(char);
+            renderMessages(char);
+
+            isSendingMessage = true;
+            const typing = document.getElementById('typingIndicator');
+            const sendBtn = document.getElementById('sendBtn');
+            if (typing) typing.classList.remove('hidden');
+            if (sendBtn) sendBtn.disabled = true;
+
+            try {
+                const reply = await generateStoryReply(char, session, text);
+                session.messages.push({
+                    id: 'a_' + Date.now(),
+                    sender: 'ai',
+                    text: reply.text,
+                    choices: reply.choices
+                });
+                saveAll();
+                renderMessages(char);
+            } catch (e) {
+                toast('Có lỗi khi tạo phản hồi AI.');
+            } finally {
+                isSendingMessage = false;
+                if (typing) typing.classList.add('hidden');
+                if (sendBtn) sendBtn.disabled = false;
+            }
+        }
+
+        async function buildStoryImagePrompt(char, session) {
+            const recent = (session.messages || []).slice(-5).map(m => `${m.sender}: ${m.text}`).join('\n');
+            const base = `2.5D semi-realistic Chinese manhua illustration of ${char.name} (${char.role}), cinematic framing, dramatic lighting, no text, no watermark. Scene context: ${recent.slice(0, 350)}`;
+            if (!GEMINI_API_KEY) return base;
+            try {
+                const res = await fetchWithBackoff(
+                    `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${encodeURIComponent(GEMINI_API_KEY)}`,
+                    {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            contents: [{
+                                parts: [{
+                                    text: `Convert this story snippet into a single concise English 2.5D manhua image prompt for ${char.name} (${char.role}), focusing on lighting, pose, setting, no text:\n${recent}`
+                                }]
+                            }],
+                            generationConfig: { maxOutputTokens: 180, temperature: 0.6 }
+                        })
+                    },
+                    1
+                );
+                const data = await res.json();
+                const out = data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
+                return out || base;
+            } catch (e) {
+                return base;
+            }
+        }
+
+        async function captureMoment() {
+            const char = getCharById(state.activeCharId);
+            const session = getSession(char);
+            const btn = document.getElementById('btnCaptureMoment');
+            if (btn) btn.disabled = true;
+            toast('Đang vẽ khung cảnh theo cốt truyện...');
+            try {
+                const prompt = await buildStoryImagePrompt(char, session);
+                const imageUrl = await fetchAiPortrait(prompt, hashSeed(char.id + '_moment_' + session.messages.length));
+                session.messages.push({
+                    id: 'img_' + Date.now(),
+                    sender: 'ai',
+                    text: `*Một khung cảnh mới hiện lên trong trang truyện của ${char.name}.*`,
+                    imageUrl
+                });
+                saveAll();
+                renderMessages(char);
+                toast('Đã chèn ảnh cốt truyện vào cuộc trò chuyện!');
+            } catch (e) {
+                toast('Không vẽ được ảnh cốt truyện lúc này.');
+            } finally {
+                if (btn) btn.disabled = false;
+            }
+        }
+
+        let deferredInstallPrompt = null;
+
+        function setupPwaManifest() {
+            try {
+                const manifest = {
+                    name: 'umeAI — Câu chuyện của riêng bạn',
+                    short_name: 'umeAI',
+                    start_url: './',
+                    display: 'standalone',
+                    background_color: '#fafcfb',
+                    theme_color: '#14b8a6',
+                    description: 'Ứng dụng Web & App trò chuyện nhân vật AI, vẽ cốt truyện 2.5D Manhua.'
+                };
+                const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+                const link = document.getElementById('pwaManifestLink');
+                if (link) link.href = URL.createObjectURL(blob);
+            } catch (e) {}
+
+            const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone;
+            const appBadge = document.getElementById('appBadge');
+            const installBtn = document.getElementById('btnInstallApp');
+            if (isStandalone && appBadge) appBadge.classList.remove('hidden');
+            if (isStandalone && installBtn) installBtn.classList.add('hidden');
+        }
+
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredInstallPrompt = e;
+            const installBtn = document.getElementById('btnInstallApp');
+            if (installBtn) installBtn.classList.remove('hidden');
+        });
+
+        async function installUmeApp() {
+            if (deferredInstallPrompt) {
+                deferredInstallPrompt.prompt();
+                const choice = await deferredInstallPrompt.userChoice;
+                deferredInstallPrompt = null;
+                if (choice?.outcome === 'accepted') toast('Đang cài đặt umeAI thành App...');
+                return;
+            }
+            toast('Mở menu trình duyệt và chọn "Thêm vào Màn hình chính" để cài App.');
+        }
+
+        function exportUmeBackup() {
+            try {
+                const payload = {
+                    exportedAt: new Date().toISOString(),
+                    state,
+                    avatarCache,
+                    pinnedAvatars
+                };
+                const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `umeai-backup-${Date.now()}.json`;
+                a.click();
+                URL.revokeObjectURL(url);
+                toast('Đã xuất file sao lưu JSON.');
+            } catch (e) {
+                toast('Không thể xuất file sao lưu.');
+            }
+        }
+
+        function importUmeBackup(event) {
+            const file = event.target.files?.[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = () => {
+                try {
+                    const data = JSON.parse(reader.result);
+                    if (data.state) state = { ...state, ...data.state };
+                    if (data.avatarCache) avatarCache = { ...avatarCache, ...data.avatarCache };
+                    if (data.pinnedAvatars) pinnedAvatars = { ...pinnedAvatars, ...data.pinnedAvatars };
+                    if (Array.isArray(data.state?.customCharacters)) {
+                        characters = [...data.state.customCharacters, ...defaultCharacters];
+                    }
+                    saveAll();
+                    saveAvatarCache();
+                    switchView(state.activeView || 'discover');
+                    toast('Đã khôi phục dữ liệu từ JSON.');
+                } catch (e) {
+                    toast('File JSON không hợp lệ.');
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        function deleteCustomCharacter(charId) {
+            if (defaultCharacters.some(d => d.id === charId)) return;
+            characters = characters.filter(c => c.id !== charId);
+            delete state.sessions[charId];
+            delete avatarCache[charId];
+            delete pinnedAvatars[charId];
+            state.activeCharId = characters[0]?.id || 'co_ngon_tham';
+            saveAll();
+            saveAvatarCache();
+            switchView('discover');
+            toast('Đã xóa nhân vật tự tạo.');
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            loadAll();
+            try {
+                const prevVisits = parseInt(localStorage.getItem(VISIT_COUNT_KEY) || '0', 10) || 0;
+                state.visits = prevVisits + 1;
+                localStorage.setItem(VISIT_COUNT_KEY, String(state.visits));
+            } catch (e) {
+                state.visits = 1;
+            }
+
+            const chatForm = document.getElementById('chatForm');
+            if (chatForm) {
+                chatForm.addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    handleSend();
+                });
+            }
+
+            const msgInput = document.getElementById('messageInput');
+            if (msgInput) {
+                msgInput.addEventListener('input', () => {
+                    msgInput.style.height = 'auto';
+                    msgInput.style.height = `${Math.min(msgInput.scrollHeight, 144)}px`;
+                });
+                msgInput.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' && !e.shiftKey) {
+                        e.preventDefault();
+                        handleSend();
+                    }
+                });
+            }
+
+            const createForm = document.getElementById('createForm');
+            if (createForm) {
+                createForm.addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    const name = document.getElementById('cName').value.trim();
+                    const category = document.getElementById('cCategory').value;
+                    const views = document.getElementById('cViews').value.trim() || '1.0K';
+                    const gender = document.getElementById('cGender').value;
+                    const personality = document.getElementById('cPersonality').value.trim();
+                    const openingRaw = document.getElementById('cOpening').value.trim();
+                    const style = document.getElementById('cArtStyle').value;
+                    if (!name || !personality) return;
+
+                    const id = 'custom_' + Date.now();
+                    const opening = openingRaw || `*${name} khẽ ngẩng lên nhìn bạn.* “Chào mừng đến với câu chuyện của chúng ta.”`;
+                    const newChar = {
+                        id,
+                        name,
+                        category,
+                        tags: [category, 'Thịnh hành', gender === 'female' ? 'GL' : 'BG'],
+                        views,
+                        gender,
+                        monogram: name[0].toUpperCase(),
+                        accentFrom: '#111827',
+                        accentTo: '#0f766e',
+                        glowColor: '#14b8a6',
+                        age: 25,
+                        role: personality,
+                        quote: opening,
+                        artPrompt: `${style} digital painting portrait of a ${gender === 'female' ? 'woman' : 'man'} named ${name}, ${personality}, cinematic lighting, no text, no watermark`,
+                        scenarios: [{ title: 'Mở đầu', opening }],
+                        systemPrompt: `Bạn là ${name}, ${personality}. Phản hồi dài như một chương truyện tiếng Việt, dùng dấu *...* cho hành động.`
+                    };
+
+                    characters = [newChar, ...characters];
+                    if (pendingCreateAvatarUrl) {
+                        avatarCache[id] = pendingCreateAvatarUrl;
+                        pinnedAvatars[id] = true;
+                        saveAvatarCache();
+                    }
+                    pendingCreateAvatarUrl = null;
+                    saveAll();
+                    closeModal('createModal');
+                    startStory(id);
+                    toast(`Đã tạo nhân vật ${name}!`);
+                });
+            }
+
+            setupPwaManifest();
+            updateApiDot();
+            Object.keys(avatarCache).forEach(id => {
+                if (avatarCache[id]) pinnedAvatars[id] = true;
+            });
+            saveAvatarCache();
+            switchView(state.activeView || 'discover');
+            if (window.lucide) lucide.createIcons();
+            setTimeout(() => generateAllAiPortraits(true, false), 800);
+        });
+    </script>
+</body>
+</html>
