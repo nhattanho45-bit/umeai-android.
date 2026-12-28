@@ -1,61 +1,60 @@
 name: Build umeAI Android APK
 
 on:
- workflow_dispatch:
- branch_protection_rule:
- push:
-  branches: [ main ]
+  workflow_dispatch:
+  push:
+    branches: [main]
 
 jobs:
- build-apk:
- runs-on: ubuntu-latest
- steps:
-  - name: Checkout repository
-    uses: actions/checkout@v4
+  build-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
 
-  - name: Setup Node.js
-    uses: actions/setup-node@v4
-    with:
-      node-version: '20'
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
 
-  - name: Setup Java 17
-    uses: actions/setup-java@v4
-    with:
-      distribution: 'temurin'
-      java-version: '17'
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
 
-  - name: Prepare Capacitor www folder
-    run: |
-      mkdir -p www
-      cp index.html www/index.html
+      - name: Prepare Capacitor www folder
+        run: |
+          mkdir -p www
+          cp index.html www/index.html
 
-  - name: Backup custom Android files
-    run: |
-      mkdir -p /tmp/umeai-android-backup
-      cp android/app/src/main/java/com/umeai/story/MainActivity.java /tmp/umeai-android-backup/ 2>/dev/null || true
-      cp android/app/src/main/res/values/styles.xml /tmp/umeai-android-backup/ 2>/dev/null || true
+      - name: Backup custom Android files
+        run: |
+          mkdir -p /tmp/umeai-android-backup
+          cp android/app/src/main/java/com/umeai/story/MainActivity.java /tmp/umeai-android-backup/ 2>/dev/null || true
+          cp android/app/src/main/res/values/styles.xml /tmp/umeai-android-backup/ 2>/dev/null || true
 
-  - name: Install Capacitor & init Android if missing
-    run: |
-      npm install
-      npm install --no-save @capacitor/cli@^6.0.0
-      if [ ! -d "android" ]; then
-        npx cap add android
-      fi
-      mkdir -p android/app/src/main/java/com/umeai/story
-      mkdir -p android/app/src/main/res/values
-      cp /tmp/umeai-android-backup/MainActivity.java android/app/src/main/java/com/umeai/story/MainActivity.java 2>/dev/null || true
-      cp /tmp/umeai-android-backup/styles.xml android/app/src/main/res/values/styles.xml 2>/dev/null || true
-      npx cap sync android
+      - name: Install Capacitor & init Android if missing
+        run: |
+          npm install
+          npm install --no-save @capacitor/cli@^6.0.0
+          if [ ! -d "android" ]; then
+            npx cap add android
+          fi
+          mkdir -p android/app/src/main/java/com/umeai/story
+          mkdir -p android/app/src/main/res/values
+          cp /tmp/umeai-android-backup/MainActivity.java android/app/src/main/java/com/umeai/story/MainActivity.java 2>/dev/null || true
+          cp /tmp/umeai-android-backup/styles.xml android/app/src/main/res/values/styles.xml 2>/dev/null || true
+          npx cap sync android
 
-  - name: Build Debug APK
-    run: |
-      cd android
-      chmod +x gradlew
-      ./gradlew assembleDebug
+      - name: Build Debug APK
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
 
-  - name: Upload APK Artifact
-    uses: actions/upload-artifact@v4
-    with:
-      name: umeAI-debug-apk
-      path: android/app/build/outputs/apk/debug/app-debug.apk
+      - name: Upload APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: umeAI-debug-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
