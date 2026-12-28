@@ -7,7 +7,7 @@ on:
   branches: [ main ]
 
 jobs:
-  build-apk:
+ build-apk:
  runs-on: ubuntu-latest
  steps:
   - name: Checkout repository
