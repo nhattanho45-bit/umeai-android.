@@ -337,6 +337,20 @@
                     </div>
 
                     <div class="shrink-0 p-3 sm:p-4 safe-pb lg:pb-4 bg-white dark:bg-[#0f141f] border-t border-zinc-200/80 dark:border-white/10">
+                        <div class="flex items-center gap-1.5 mb-2 max-w-3xl mx-auto overflow-x-auto no-scrollbar">
+                            <button type="button" onclick="triggerDirectorCommand('plot_twist')" class="px-3 py-1 rounded-full bg-amber-50 hover:bg-amber-100 dark:bg-amber-500/15 dark:hover:bg-amber-500/25 text-amber-700 dark:text-amber-300 border border-amber-200/80 dark:border-amber-500/30 text-[11px] font-semibold whitespace-nowrap cursor-pointer flex items-center gap-1">
+                                <i data-lucide="zap" class="w-3 h-3"></i>
+                                <span>Plot Twist</span>
+                            </button>
+                            <button type="button" onclick="triggerDirectorCommand('tom_tat')" class="px-3 py-1 rounded-full bg-zinc-100 hover:bg-zinc-200/80 dark:bg-white/10 text-zinc-700 dark:text-zinc-200 text-[11px] font-semibold whitespace-nowrap cursor-pointer flex items-center gap-1">
+                                <i data-lucide="scroll-text" class="w-3 h-3"></i>
+                                <span>Tóm tắt</span>
+                            </button>
+                            <button type="button" onclick="triggerDirectorCommand('doi_boi_canh')" class="px-3 py-1 rounded-full bg-zinc-100 hover:bg-zinc-200/80 dark:bg-white/10 text-zinc-700 dark:text-zinc-200 text-[11px] font-semibold whitespace-nowrap cursor-pointer flex items-center gap-1">
+                                <i data-lucide="sparkles" class="w-3 h-3"></i>
+                                <span>Đổi bối cảnh</span>
+                            </button>
+                        </div>
                         <div id="vnChoices" class="flex flex-nowrap sm:flex-wrap overflow-x-auto no-scrollbar gap-2 mb-2.5 max-w-3xl mx-auto"></div>
                         <form id="chatForm" class="flex items-end gap-2 max-w-3xl mx-auto">
                             <textarea id="messageInput" rows="1" placeholder="Nhắn tin hoặc *hành động*..."
@@ -491,6 +505,14 @@
                 </button>
             </div>
             <div class="p-5 space-y-4 text-sm">
+                <div class="space-y-1.5">
+                    <label class="block text-xs font-semibold">Gemini API Key (lưu cục bộ)</label>
+                    <div class="flex gap-2">
+                        <input id="geminiKeyInput" type="password" placeholder="AIza..." class="flex-1 px-3.5 py-2 rounded-xl bg-zinc-50 dark:bg-white/8 border border-zinc-200 dark:border-white/10 text-xs focus:border-mint-500 focus:outline-none">
+                        <button type="button" onclick="saveGeminiKeyFromModal()" class="px-3.5 py-2 rounded-xl bg-mint-500 hover:bg-mint-600 text-white text-xs font-semibold cursor-pointer">Lưu</button>
+                        <button type="button" onclick="clearGeminiKeyFromModal()" class="px-3 py-2 rounded-xl border border-zinc-200 dark:border-white/15 text-xs font-semibold hover:bg-zinc-100 dark:hover:bg-white/10 cursor-pointer">Xóa</button>
+                    </div>
+                </div>
                 <div class="p-3.5 rounded-2xl bg-mint-50/80 dark:bg-mint-500/10 border border-mint-200/70 dark:border-mint-500/20 space-y-1 text-xs">
                     <div class="font-bold text-mint-700 dark:text-mint-300 flex items-center gap-1.5">
                         <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
@@ -922,7 +944,7 @@
             const dot = document.getElementById('apiDot');
             const status = document.getElementById('settingsAiStatus');
             if (dot) {
-                dot.className = `absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full border-2 border-white dark:border-[#0f141f] ${GEMINI_API_KEY ? 'bg-emerald-400' : 'bg-mint-400'}`;
+                dot.className = `absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full border-2 border-white dark:border-[#0f141f] ${getApiKey() ? 'bg-emerald-400' : 'bg-mint-400'}`;
             }
             if (status) {
                 status.textContent = GEMINI_API_KEY
@@ -932,6 +954,8 @@
         }
 
         function openSettingsModal() {
+            const inp = document.getElementById("geminiKeyInput");
+            if (inp) inp.value = getApiKey();
             updateApiDot();
             openModal('settingsModal');
         }
@@ -1456,7 +1480,7 @@
             const choices = lastAi?.choices || [];
             if (choicesBox) {
                 choicesBox.innerHTML = choices.map(ch => `
-                    <button type="button" onclick="pickChoice(${JSON.stringify(ch)})"
+                    <button type="button" data-choice="${encodeURIComponent(ch)}" onclick="pickChoice(decodeURIComponent(this.dataset.choice))"
                         class="px-3.5 py-1.5 rounded-full bg-mint-50 hover:bg-mint-100 dark:bg-mint-500/15 dark:hover:bg-mint-500/25 text-mint-700 dark:text-mint-300 text-xs font-medium whitespace-nowrap transition cursor-pointer border border-mint-200/70 dark:border-mint-500/25">
                         ${escapeHtml(ch)}
                     </button>
@@ -1602,50 +1626,149 @@
             handleSend();
         }
 
-        async function generateStoryReply(char, session, userText) {
+        const DIRECTOR_MEMORY_KEY = 'umeai_v2_global_events';
+        const GEMINI_KEY_STORAGE = 'umeai_v2_gemini_key';
+
+        function getApiKey() {
+            try {
+                return (localStorage.getItem(GEMINI_KEY_STORAGE) || GEMINI_API_KEY || '').trim();
+            } catch (e) {
+                return (GEMINI_API_KEY || '').trim();
+            }
+        }
+
+        function saveGeminiKeyFromModal() {
+            const inp = document.getElementById('geminiKeyInput');
+            if (!inp) return;
+            const val = inp.value.trim();
+            try {
+                if (val) localStorage.setItem(GEMINI_KEY_STORAGE, val);
+                else localStorage.removeItem(GEMINI_KEY_STORAGE);
+            } catch (e) {}
+            updateApiDot();
+            toast(val ? 'Đã lưu Gemini API Key.' : 'Đã xóa Gemini API Key.');
+        }
+
+        function clearGeminiKeyFromModal() {
+            const inp = document.getElementById('geminiKeyInput');
+            if (inp) inp.value = '';
+            try { localStorage.removeItem(GEMINI_KEY_STORAGE); } catch (e) {}
+            updateApiDot();
+            toast('Đã xóa Gemini API Key.');
+        }
+
+        function getGlobalEvents() {
+            try { return JSON.parse(localStorage.getItem(DIRECTOR_MEMORY_KEY) || '[]'); }
+            catch (e) { return []; }
+        }
+
+        function addGlobalEvent(charName, summary) {
+            if (!summary) return;
+            const events = getGlobalEvents();
+            events.push(`[${charName}] ${summary}`);
+            try { localStorage.setItem(DIRECTOR_MEMORY_KEY, JSON.stringify(events.slice(-8))); }
+            catch (e) {}
+        }
+
+        function triggerDirectorCommand(cmd) {
+            const map = {
+                plot_twist: '[LỆNH ĐẠO DIỄN]: Hãy tạo ngay một Plot Twist bất ngờ đầy kịch tính cho cảnh này!',
+                tom_tat: '[LỆNH ĐẠO DIỄN]: Hãy tóm tắt ngắn gọn mạch truyện hiện tại và mối quan hệ của hai nhân vật.',
+                doi_boi_canh: '[LỆNH ĐẠO DIỄN]: Chuyển cảnh sang một bối cảnh mới kịch tính hơn vào ban đêm.'
+            };
+            const input = document.getElementById('messageInput');
+            if (!input || !map[cmd]) return;
+            input.value = map[cmd];
+            handleSend();
+        }
+
+        async function runDirectorAI(char, session, userText) {
             const fallbackChoices = [
                 '*Khẽ nghiêng người lại gần, chờ câu trả lời tiếp theo*',
                 '“Anh đang che giấu điều gì với em vậy?”',
                 '*Đặt tay lên bàn, mỉm cười đầy ẩn ý*'
             ];
+            const apiKey = getApiKey();
 
-            if (!GEMINI_API_KEY) {
-                await new Promise(r => setTimeout(r, 650));
-                const reply = `*${char.name} khẽ dừng lại một nhịp, ánh mắt trầm xuống trước lời bạn vừa nói.* “${userText.replace(/[“”]/g, '')}…”\n\nÁnh đèn ngoài khung cửa hắt vào căn phòng, kéo dài cái bóng của hai người. Anh không vội trả lời ngay, chỉ đưa tay khẽ chạm vào đầu ngón tay bạn rồi mới cất giọng:\n\n“Nếu em đã chọn bước tới đây, thì đừng hỏi đường lui nữa. Cứ ở lại thêm một chương nữa cùng tôi.”`;
-                return { text: reply, choices: fallbackChoices };
+            if (!apiKey) {
+                await new Promise(r => setTimeout(r, 600));
+                const isTwist = /twist|bất ngờ|plot_twist/i.test(userText);
+                const reply = isTwist
+                    ? `*Đột nhiên đèn hành lang chớp tắt hai lần. Điện thoại của ${char.name} rung lên một tin nhắn không rõ số gửi tới.* Anh khẽ nhíu mày, kéo bạn nép sát lại phía sau.
+
+“Có người vừa phát hiện ra vị trí của chúng ta rồi. Đừng rời khỏi tầm mắt tôi.”`
+                    : `*${char.name} khẽ dừng lại một nhịp, ánh mắt trầm xuống trước lời bạn vừa nói.* “${userText.replace(/[“”]/g, '')}…”
+
+Ánh đèn ngoài khung cửa hắt vào căn phòng, kéo dài cái bóng của hai người. “Nếu em đã chọn bước tới đây, thì đừng hỏi đường lui nữa.”`;
+                return {
+                    reply,
+                    affectionDelta: 3,
+                    plotTwist: isTwist ? 'Có kẻ ẩn danh phát hiện vị trí của hai người' : '',
+                    globalEvent: '',
+                    choices: fallbackChoices,
+                    imagePrompt: ''
+                };
             }
+
+            const crossEvents = getGlobalEvents();
+            const directorSystemPrompt = `
+Bạn là AI Tổng Đạo Diễn (Game Master) điều hành toàn bộ ứng dụng umeAI.
+1. Đóng vai nhân vật "${char.name}" (${char.role || char.category}) viết chương truyện dài (180-320 từ), có hành động (*...*) và lời thoại tự nhiên.
+2. Điều chỉnh chỉ số thiện cảm (-5 đến +8).
+3. Tham khảo sự kiện chéo: ${crossEvents.join(' | ') || 'Chưa có'}.
+4. Đề xuất đúng 3 lựa chọn hành động ngắn.
+5. Nếu là Plot Twist hoặc cao trào, tạo tình tiết bất ngờ ngắn.
+6. Nếu cảnh rất giàu hình ảnh, gợi ý 1 prompt tiếng Anh 2.5D manhua (nếu không thì để rỗng).
+
+Trả về đúng JSON:
+{
+  "reply": "...",
+  "affectionDelta": 3,
+  "plotTwist": "",
+  "globalEvent": "",
+  "choices": ["...", "...", "..."],
+  "imagePrompt": ""
+}`;
 
             const history = (session.messages || []).slice(-8).map(m => ({
                 role: m.sender === 'user' ? 'user' : 'model',
                 parts: [{ text: m.text }]
             }));
 
-            const prompt = `${char.systemPrompt}\nHãy viết phản hồi dài như một chương truyện (khoảng 180-320 từ), chia đoạn rõ ràng, có miêu tả bối cảnh, hành động (*...*) và lời thoại. Cuối cùng thêm đúng 3 dòng bắt đầu bằng "GỢI Ý:" cho lựa chọn tiếp theo của người chơi.`;
-
             const res = await fetchWithBackoff(
-                `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${encodeURIComponent(GEMINI_API_KEY)}`,
+                `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${encodeURIComponent(apiKey)}`,
                 {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({
-                        systemInstruction: { parts: [{ text: prompt }] },
+                        systemInstruction: { parts: [{ text: directorSystemPrompt }] },
                         contents: history,
-                        generationConfig: { maxOutputTokens: 1600, temperature: 0.9 }
+                        generationConfig: {
+                            maxOutputTokens: 1600,
+                            temperature: 0.9,
+                            responseMimeType: 'application/json'
+                        }
                     })
                 }
             );
+
             const data = await res.json();
-            const fullText = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
-            const lines = fullText.split('\n');
-            const choices = lines
-                .filter(l => l.trim().startsWith('GỢI Ý:'))
-                .map(l => l.replace(/^GỢI Ý:\s*/i, '').trim())
-                .slice(0, 3);
-            const storyText = lines.filter(l => !l.trim().startsWith('GỢI Ý:')).join('\n').trim();
+            const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text || '{}';
+            let parsed = {};
+            try { parsed = JSON.parse(raw); } catch (e) { parsed = { reply: raw }; }
             return {
-                text: storyText || `${char.name} im lặng nhìn bạn một lúc lâu rồi khẽ mỉm cười.`,
-                choices: choices.length ? choices : fallbackChoices
+                reply: parsed.reply || `${char.name} im lặng nhìn bạn một lúc lâu rồi khẽ mỉm cười.`,
+                affectionDelta: typeof parsed.affectionDelta === 'number' ? parsed.affectionDelta : 3,
+                plotTwist: parsed.plotTwist || '',
+                globalEvent: parsed.globalEvent || '',
+                choices: Array.isArray(parsed.choices) && parsed.choices.length ? parsed.choices.slice(0, 3) : fallbackChoices,
+                imagePrompt: parsed.imagePrompt || ''
             };
+        }
+
+        async function generateStoryReply(char, session, userText) {
+            const res = await runDirectorAI(char, session, userText);
+            return { text: res.reply, choices: res.choices, meta: res };
         }
 
         async function handleSend() {
@@ -1672,12 +1795,22 @@
             if (sendBtn) sendBtn.disabled = true;
 
             try {
-                const reply = await generateStoryReply(char, session, text);
+                const result = await runDirectorAI(char, session, text);
+                session.affection = Math.max(0, Math.min(100, (session.affection ?? 18) + (result.affectionDelta || 0)));
+                if (result.globalEvent) addGlobalEvent(char.name, result.globalEvent);
+                if (result.plotTwist) toast(`Plot Twist: ${result.plotTwist}`);
+                let sceneImageUrl = '';
+                if (result.imagePrompt) {
+                    try {
+                        sceneImageUrl = await fetchAiPortrait(result.imagePrompt, hashSeed(char.id + Date.now()));
+                    } catch (err) {}
+                }
                 session.messages.push({
                     id: 'a_' + Date.now(),
                     sender: 'ai',
-                    text: reply.text,
-                    choices: reply.choices
+                    text: result.reply,
+                    choices: result.choices,
+                    ...(sceneImageUrl ? { imageUrl: sceneImageUrl } : {})
                 });
                 saveAll();
                 renderMessages(char);
@@ -1923,115 +2056,7 @@
                     startStory(id);
                     toast(`Đã tạo nhân vật ${name}!`);
                 });
-            }const DIRECTOR_MEMORY_KEY = 'umeai_v2_global_events';
-
-function getGlobalEvents() {
-    try { return JSON.parse(localStorage.getItem(DIRECTOR_MEMORY_KEY) || '[]'); }
-    catch (e) { return []; }
-}
-
-function addGlobalEvent(charName, summary) {
-    if (!summary) return;
-    const events = getGlobalEvents();
-    events.push(`[${charName}] ${summary}`);
-    try { localStorage.setItem(DIRECTOR_MEMORY_KEY, JSON.stringify(events.slice(-8))); }
-    catch (e) {}
-}
-
-function getApiKey() {
-    return (localStorage.getItem('umeai_v2_gemini_key') || (typeof GEMINI_API_KEY !== 'undefined' ? GEMINI_API_KEY : '') || '').trim();
-}
-
-async function runDirectorAI(char, session, userText) {
-    const fallbackChoices = [
-        '*Khẽ nghiêng người lại gần, chờ câu trả lời tiếp theo*',
-        '“Anh đang che giấu điều gì với em vậy?”',
-        '*Đặt tay lên bàn, mỉm cười đầy ẩn ý*'
-    ];
-    const apiKey = getApiKey();
-
-    if (!apiKey) {
-        await new Promise(r => setTimeout(r, 600));
-        const isTwist = /twist|bất ngờ|plot_twist/i.test(userText);
-        const reply = isTwist
-            ? `*Đột nhiên đèn hành lang chớp tắt hai lần. Điện thoại của ${char.name} rung lên một tin nhắn lạ.* Anh khẽ nhíu mày, kéo bạn nép sát lại phía sau.\n\n“Có người vừa phát hiện ra vị trí của chúng ta rồi. Đừng rời khỏi tầm mắt tôi.”`
-            : `*${char.name} khẽ dừng lại một nhịp, ánh mắt trầm xuống trước lời bạn vừa nói.* “${userText.replace(/[“”]/g, '')}…”\n\nÁnh đèn ngoài khung cửa hắt vào căn phòng. “Nếu em đã chọn bước tới đây, thì đừng hỏi đường lui nữa.”`;
-        return {
-            reply,
-            affectionDelta: 3,
-            plotTwist: isTwist ? 'Có kẻ ẩn danh phát hiện vị trí của hai người' : '',
-            globalEvent: '',
-            choices: fallbackChoices,
-            imagePrompt: ''
-        };
-    }
-
-    const crossEvents = getGlobalEvents();
-    const directorSystemPrompt = `
-Bạn là AI Tổng Đạo Diễn (Game Master) điều hành toàn bộ ứng dụng umeAI.
-1. Đóng vai nhân vật "${char.name}" (${char.role || char.category}) viết chương truyện dài (180-320 từ), có hành động (*...*) và lời thoại tự nhiên.
-2. Điều chỉnh chỉ số thiện cảm (-5 đến +8).
-3. Tham khảo sự kiện chéo: ${crossEvents.join(' | ') || 'Chưa có'}.
-4. Đề xuất đúng 3 lựa chọn hành động ngắn.
-5. Nếu là Plot Twist hoặc cao trào, tạo tình tiết bất ngờ ngắn.
-6. Nếu cảnh rất giàu hình ảnh, gợi ý 1 prompt tiếng Anh 2.5D manhua (nếu không thì để rỗng).
-
-Trả về đúng JSON:
-{
-  "reply": "...",
-  "affectionDelta": 3,
-  "plotTwist": "",
-  "globalEvent": "",
-  "choices": ["...", "...", "..."],
-  "imagePrompt": ""
-}`;
-
-    const history = (session.messages || []).slice(-8).map(m => ({
-        role: m.sender === 'user' ? 'user' : 'model',
-        parts: [{ text: m.text }]
-    }));
-
-    const res = await fetchWithBackoff(
-        `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${encodeURIComponent(apiKey)}`,
-        {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-                systemInstruction: { parts: [{ text: directorSystemPrompt }] },
-                contents: history,
-                generationConfig: {
-                    maxOutputTokens: 1600,
-                    temperature: 0.9,
-                    responseMimeType: 'application/json'
-                }
-            })
-        }
-    );
-
-    const data = await res.json();
-    const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text || '{}';
-    const parsed = JSON.parse(raw);
-    return {
-        reply: parsed.reply || `${char.name} im lặng nhìn bạn một lúc lâu rồi khẽ mỉm cười.`,
-        affectionDelta: typeof parsed.affectionDelta === 'number' ? parsed.affectionDelta : 3,
-        plotTwist: parsed.plotTwist || '',
-        globalEvent: parsed.globalEvent || '',
-        choices: Array.isArray(parsed.choices) && parsed.choices.length ? parsed.choices.slice(0, 3) : fallbackChoices,
-        imagePrompt: parsed.imagePrompt || ''
-    };
-}
-
-function triggerDirectorCommand(cmd) {
-    const map = {
-        plot_twist: '[LỆNH ĐẠO DIỄN]: Hãy tạo ngay một Plot Twist bất ngờ đầy kịch tính cho cảnh này!',
-        tom_tat: '[LỆNH ĐẠO DIỄN]: Hãy tóm tắt ngắn gọn mạch truyện hiện tại và mối quan hệ của hai nhân vật.',
-        doi_boi_canh: '[LỆNH ĐẠO DIỄN]: Chuyển cảnh sang một bối cảnh mới kịch tính hơn vào ban đêm.'
-    };
-    const input = document.getElementById('messageInput');
-    if (!input || !map[cmd]) return;
-    input.value = map[cmd];
-    handleSend();
-}
+            }
 
             setupPwaManifest();
             updateApiDot();
