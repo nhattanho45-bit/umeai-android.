@@ -1923,7 +1923,115 @@
                     startStory(id);
                     toast(`Đã tạo nhân vật ${name}!`);
                 });
-            }
+            }const DIRECTOR_MEMORY_KEY = 'umeai_v2_global_events';
+
+function getGlobalEvents() {
+    try { return JSON.parse(localStorage.getItem(DIRECTOR_MEMORY_KEY) || '[]'); }
+    catch (e) { return []; }
+}
+
+function addGlobalEvent(charName, summary) {
+    if (!summary) return;
+    const events = getGlobalEvents();
+    events.push(`[${charName}] ${summary}`);
+    try { localStorage.setItem(DIRECTOR_MEMORY_KEY, JSON.stringify(events.slice(-8))); }
+    catch (e) {}
+}
+
+function getApiKey() {
+    return (localStorage.getItem('umeai_v2_gemini_key') || (typeof GEMINI_API_KEY !== 'undefined' ? GEMINI_API_KEY : '') || '').trim();
+}
+
+async function runDirectorAI(char, session, userText) {
+    const fallbackChoices = [
+        '*Khẽ nghiêng người lại gần, chờ câu trả lời tiếp theo*',
+        '“Anh đang che giấu điều gì với em vậy?”',
+        '*Đặt tay lên bàn, mỉm cười đầy ẩn ý*'
+    ];
+    const apiKey = getApiKey();
+
+    if (!apiKey) {
+        await new Promise(r => setTimeout(r, 600));
+        const isTwist = /twist|bất ngờ|plot_twist/i.test(userText);
+        const reply = isTwist
+            ? `*Đột nhiên đèn hành lang chớp tắt hai lần. Điện thoại của ${char.name} rung lên một tin nhắn lạ.* Anh khẽ nhíu mày, kéo bạn nép sát lại phía sau.\n\n“Có người vừa phát hiện ra vị trí của chúng ta rồi. Đừng rời khỏi tầm mắt tôi.”`
+            : `*${char.name} khẽ dừng lại một nhịp, ánh mắt trầm xuống trước lời bạn vừa nói.* “${userText.replace(/[“”]/g, '')}…”\n\nÁnh đèn ngoài khung cửa hắt vào căn phòng. “Nếu em đã chọn bước tới đây, thì đừng hỏi đường lui nữa.”`;
+        return {
+            reply,
+            affectionDelta: 3,
+            plotTwist: isTwist ? 'Có kẻ ẩn danh phát hiện vị trí của hai người' : '',
+            globalEvent: '',
+            choices: fallbackChoices,
+            imagePrompt: ''
+        };
+    }
+
+    const crossEvents = getGlobalEvents();
+    const directorSystemPrompt = `
+Bạn là AI Tổng Đạo Diễn (Game Master) điều hành toàn bộ ứng dụng umeAI.
+1. Đóng vai nhân vật "${char.name}" (${char.role || char.category}) viết chương truyện dài (180-320 từ), có hành động (*...*) và lời thoại tự nhiên.
+2. Điều chỉnh chỉ số thiện cảm (-5 đến +8).
+3. Tham khảo sự kiện chéo: ${crossEvents.join(' | ') || 'Chưa có'}.
+4. Đề xuất đúng 3 lựa chọn hành động ngắn.
+5. Nếu là Plot Twist hoặc cao trào, tạo tình tiết bất ngờ ngắn.
+6. Nếu cảnh rất giàu hình ảnh, gợi ý 1 prompt tiếng Anh 2.5D manhua (nếu không thì để rỗng).
+
+Trả về đúng JSON:
+{
+  "reply": "...",
+  "affectionDelta": 3,
+  "plotTwist": "",
+  "globalEvent": "",
+  "choices": ["...", "...", "..."],
+  "imagePrompt": ""
+}`;
+
+    const history = (session.messages || []).slice(-8).map(m => ({
+        role: m.sender === 'user' ? 'user' : 'model',
+        parts: [{ text: m.text }]
+    }));
+
+    const res = await fetchWithBackoff(
+        `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${encodeURIComponent(apiKey)}`,
+        {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                systemInstruction: { parts: [{ text: directorSystemPrompt }] },
+                contents: history,
+                generationConfig: {
+                    maxOutputTokens: 1600,
+                    temperature: 0.9,
+                    responseMimeType: 'application/json'
+                }
+            })
+        }
+    );
+
+    const data = await res.json();
+    const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text || '{}';
+    const parsed = JSON.parse(raw);
+    return {
+        reply: parsed.reply || `${char.name} im lặng nhìn bạn một lúc lâu rồi khẽ mỉm cười.`,
+        affectionDelta: typeof parsed.affectionDelta === 'number' ? parsed.affectionDelta : 3,
+        plotTwist: parsed.plotTwist || '',
+        globalEvent: parsed.globalEvent || '',
+        choices: Array.isArray(parsed.choices) && parsed.choices.length ? parsed.choices.slice(0, 3) : fallbackChoices,
+        imagePrompt: parsed.imagePrompt || ''
+    };
+}
+
+function triggerDirectorCommand(cmd) {
+    const map = {
+        plot_twist: '[LỆNH ĐẠO DIỄN]: Hãy tạo ngay một Plot Twist bất ngờ đầy kịch tính cho cảnh này!',
+        tom_tat: '[LỆNH ĐẠO DIỄN]: Hãy tóm tắt ngắn gọn mạch truyện hiện tại và mối quan hệ của hai nhân vật.',
+        doi_boi_canh: '[LỆNH ĐẠO DIỄN]: Chuyển cảnh sang một bối cảnh mới kịch tính hơn vào ban đêm.'
+    };
+    const input = document.getElementById('messageInput');
+    if (!input || !map[cmd]) return;
+    input.value = map[cmd];
+    handleSend();
+}
 
             setupPwaManifest();
             updateApiDot();
