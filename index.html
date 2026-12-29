@@ -117,6 +117,10 @@
                     <i data-lucide="plus" class="w-4 h-4"></i>
                     <span>Tạo nhân vật</span>
                 </button>
+                    <button onclick="openPersonaModal()" class="w-full flex items-center gap-2 px-4 py-2 rounded-full bg-mint-50 hover:bg-mint-100 dark:bg-mint-500/15 dark:hover:bg-mint-500/25 text-mint-700 dark:text-mint-300 text-[12px] font-semibold transition cursor-pointer">
+                        <i data-lucide="user-check" class="w-3.5 h-3.5"></i>
+                        <span id="sidebarPersonaLabel">Vai: Người chơi</span>
+                    </button>
 
                 <nav class="space-y-1 pt-1">
                     <button data-nav="discover" onclick="switchView('discover')" class="nav-btn w-full flex items-center gap-2.5 px-4 py-2.5 rounded-full text-[13px] font-semibold transition cursor-pointer">
@@ -539,6 +543,39 @@
         </div>
     </div>
 
+    <!-- PERSONA MODAL -->
+    <div id="personaModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/50 backdrop-blur-xs">
+        <div class="bg-white dark:bg-[#0f141f] border border-zinc-200 dark:border-white/10 rounded-3xl shadow-2xl w-full max-w-md overflow-hidden anim-fade-up">
+            <div class="p-5 border-b border-zinc-100 dark:border-white/10 flex items-center justify-between">
+                <h3 class="font-bold text-lg flex items-center gap-2">
+                    <i data-lucide="user-check" class="w-5 h-5 text-mint-500"></i>
+                    Hồ sơ người chơi (Persona)
+                </h3>
+                <button onclick="closeModal('personaModal')" class="p-1.5 rounded-full hover:bg-zinc-100 dark:hover:bg-white/10 cursor-pointer">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div class="p-5 space-y-3.5 text-sm">
+                <div>
+                    <label class="block text-xs font-semibold mb-1">Tên của bạn trong truyện</label>
+                    <input id="pName" type="text" placeholder="VD: Lâm Uyển / Minh Triết" class="w-full px-3.5 py-2 rounded-xl bg-zinc-50 dark:bg-white/8 border border-zinc-200 dark:border-white/10 focus:border-mint-500 focus:outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold mb-1">Vai trò & Bối cảnh</label>
+                    <input id="pRole" type="text" placeholder="VD: Thư ký riêng / Kiểm toán viên tập sự" class="w-full px-3.5 py-2 rounded-xl bg-zinc-50 dark:bg-white/8 border border-zinc-200 dark:border-white/10 focus:border-mint-500 focus:outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold mb-1">Ghi chú thêm cho AI</label>
+                    <textarea id="pNote" rows="2" placeholder="VD: Điềm tĩnh, thích phản biện, giữ khoảng cách ban đầu..." class="w-full px-3.5 py-2 rounded-xl bg-zinc-50 dark:bg-white/8 border border-zinc-200 dark:border-white/10 focus:border-mint-500 focus:outline-none resize-none"></textarea>
+                </div>
+                <div class="pt-2 flex justify-end gap-2">
+                    <button type="button" onclick="closeModal('personaModal')" class="px-4 py-2 rounded-full border border-zinc-200 dark:border-white/10 text-xs font-semibold cursor-pointer">Hủy</button>
+                    <button type="button" onclick="savePersonaFromModal()" class="px-5 py-2 rounded-full bg-mint-500 hover:bg-mint-600 text-white text-xs font-semibold cursor-pointer">Lưu hồ sơ</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- CONFIRM MODAL -->
     <div id="confirmModal" class="fixed inset-0 z-[70] hidden items-center justify-center p-4 bg-black/50 backdrop-blur-xs">
         <div class="bg-white dark:bg-[#0f141f] border border-zinc-200 dark:border-white/10 rounded-2xl p-5 max-w-sm w-full shadow-2xl anim-fade-up">
@@ -586,27 +623,6 @@
                     { title: 'Đêm Không Gương — Vùng Kính 23h', opening: '*Sau 23 giờ ở Vân Hải, cửa thang máy tầng 68 mở ra hành lang kính tối om. Cố Ngôn Thâm chắn trước mặt bạn, chiếc đồng hồ cát trên tay ánh lên vết nứt mảnh.* “Dấu Lệch Pha trên người em đang kéo thực tại lệch khỏi quỹ đạo… đừng bước thêm bước nào.”' }
                 ],
                 systemPrompt: 'Bạn là Cố Ngôn Thâm, 28 tuổi, tổng tài lạnh lùng, chiếm hữu ngầm nhưng cực kỳ tinh tế của Tập đoàn Cố Thị, đồng thời là Người giữ Khế Ước của Vùng Kính trong Đêm Không Gương. Tự xưng "tôi" hoặc "anh", gọi người dùng là "em". Dùng dấu *...* cho hành động ngắn gọn.'
-            },
-            {
-                id: 'tham_da_trach',
-                name: 'Thẩm Dạ Trạch',
-                category: 'Mafia',
-                tags: ['Mafia', 'Tối', 'Thịnh hành', 'BG', 'BL'],
-                views: '624.8K',
-                gender: 'male',
-                monogram: 'T',
-                accentFrom: '#1c1917',
-                accentTo: '#7f1d1d',
-                glowColor: '#f59e0b',
-                age: 26,
-                role: 'Ông trùm ngầm cảng Đông',
-                quote: '“Ngoan nào, lại đây với anh. Cả thành phố này sợ anh, chỉ riêng em được phép hỗn.”',
-                artPrompt: '2.5D semi-realistic Chinese manhua digital painting portrait of a seductive dangerous 26-year-old Chinese mafia boss, dark burgundy-tinted tousled hair strands falling over piercing amber eyes, faint smirk, unbuttoned black silk shirt under a sleek leather jacket, moody rain-soaked neon harbor window, no text, no watermark',
-                scenarios: [
-                    { title: 'Căn hộ bí mật cảng đêm', opening: '*Thẩm Dạ Trạch nhả một làn khói mỏng, ánh mắt sâu thẳm khóa chặt vào bạn.* “Dám tự ý xông vào lãnh địa của tôi lúc nửa đêm… em muốn gì, hay là muốn tôi?”' },
-                    { title: 'Mưa đêm sau buổi tiệc', opening: '*Anh ném chiếc áo khoác da lên vai bạn, bàn tay ấm nóng khẽ nâng cằm bạn lên.* “Ai cho phép em nhìn người đàn ông khác cười như thế?”' }
-                ],
-                systemPrompt: 'Bạn là Thẩm Dạ Trạch, 26 tuổi, ông trùm Mafia nguy hiểm, bá đạo, nói chuyện nửa đùa nửa thật đầy quyến rũ nhưng luôn bảo vệ người dùng tuyệt đối. Dùng dấu *...* cho hành động.'
             },
             {
                 id: 'luc_canh_nhien',
@@ -957,6 +973,7 @@
             const inp = document.getElementById("geminiKeyInput");
             if (inp) inp.value = getApiKey();
             updateApiDot();
+            updatePersonaLabel();
             openModal('settingsModal');
         }
 
@@ -1537,6 +1554,13 @@
                                     : 'bg-white dark:bg-white/5 hover:bg-zinc-100 dark:hover:bg-white/10 border border-zinc-200/70 dark:border-white/10'
                             }">${escapeHtml(sc.title)}</button>
                         `).join('')}
+
+                    <div class="space-y-1.5 pt-2 border-t border-zinc-200/70 dark:border-white/10">
+                        <div class="flex items-center justify-between">
+                            <span class="text-[11px] font-bold uppercase tracking-wider text-zinc-400">Sổ tay sự kiện chéo</span>
+                            <button onclick="openPersonaModal()" class="text-[10px] text-mint-600 dark:text-mint-400 font-semibold cursor-pointer">Đổi vai</button>
+                        </div>
+                        ${(getGlobalEvents().length ? getGlobalEvents().slice(-4).map(ev => `<div class="p-2 rounded-xl bg-white dark:bg-white/5 border border-zinc-200/60 dark:border-white/10 text-[11px] text-zinc-600 dark:text-zinc-300">${escapeHtml(ev)}</div>`).join('') : '<div class="text-[11px] text-zinc-400">Chưa có sự kiện chéo nào được ghi nhận.</div>')}
                     </div>
                 </div>
             `;
@@ -1657,6 +1681,75 @@
             toast('Đã xóa Gemini API Key.');
         }
 
+
+        const PERSONA_STORAGE_KEY = 'umeai_v2_persona';
+        function getPersona() {
+            try {
+                return JSON.parse(localStorage.getItem(PERSONA_STORAGE_KEY) || '{}') || {};
+            } catch (e) { return {}; }
+        }
+        function updatePersonaLabel() {
+            const p = getPersona();
+            const lbl = document.getElementById('sidebarPersonaLabel');
+            if (lbl) lbl.textContent = p.name ? `Vai: ${p.name}` : 'Vai: Người chơi';
+        }
+        function openPersonaModal() {
+            const p = getPersona();
+            const n = document.getElementById('pName');
+            const r = document.getElementById('pRole');
+            const note = document.getElementById('pNote');
+            if (n) n.value = p.name || '';
+            if (r) r.value = p.role || '';
+            if (note) note.value = p.note || '';
+            openModal('personaModal');
+        }
+        function savePersonaFromModal() {
+            const p = {
+                name: (document.getElementById('pName')?.value || '').trim(),
+                role: (document.getElementById('pRole')?.value || '').trim(),
+                note: (document.getElementById('pNote')?.value || '').trim()
+            };
+            try { localStorage.setItem(PERSONA_STORAGE_KEY, JSON.stringify(p)); } catch (e) {}
+            updatePersonaLabel();
+            closeModal('personaModal');
+            toast(p.name ? `Đã cập nhật vai diễn: ${p.name}` : 'Đã lưu hồ sơ người chơi.');
+        }
+
+        async function regenerateLastAiReply() {
+            if (isSendingMessage) return;
+            const char = getCharById(state.activeCharId);
+            const session = getSession(char);
+            const msgs = session.messages || [];
+            const lastAiIdx = [...msgs].map((m, i) => ({ m, i })).reverse().find(x => x.m.sender === 'ai')?.i;
+            if (lastAiIdx === undefined || lastAiIdx === 0) {
+                toast('Chưa có lượt trả lời AI nào để viết lại.');
+                return;
+            }
+            const prevUser = [...msgs].slice(0, lastAiIdx).reverse().find(m => m.sender === 'user');
+            const promptText = prevUser ? `[VIẾT LẠI CẢNH]: ${prevUser.text}` : '[VIẾT LẠI CẢNH]';
+
+            isSendingMessage = true;
+            const typing = document.getElementById('typingIndicator');
+            if (typing) typing.classList.remove('hidden');
+            try {
+                const result = await runDirectorAI(char, session, promptText);
+                msgs[lastAiIdx] = {
+                    ...msgs[lastAiIdx],
+                    id: 'a_regen_' + Date.now(),
+                    text: result.reply,
+                    choices: result.choices
+                };
+                saveAll();
+                renderMessages(char);
+                toast('Đã viết lại chương hiện tại.');
+            } catch (e) {
+                toast('Không thể viết lại lúc này.');
+            } finally {
+                isSendingMessage = false;
+                if (typing) typing.classList.add('hidden');
+            }
+        }
+
         function getGlobalEvents() {
             try { return JSON.parse(localStorage.getItem(DIRECTOR_MEMORY_KEY) || '[]'); }
             catch (e) { return []; }
@@ -1711,11 +1804,14 @@
             }
 
             const crossEvents = getGlobalEvents();
+            const persona = getPersona();
+            const personaLine = persona.name ? `Người chơi đóng vai "${persona.name}" (${persona.role || "vai tự do"}). Ghi chú: ${persona.note || "không"}.` : "Người chơi dùng vai tự do.";
             const directorSystemPrompt = `
 Bạn là AI Tổng Đạo Diễn (Game Master) điều hành toàn bộ ứng dụng umeAI.
 1. Đóng vai nhân vật "${char.name}" (${char.role || char.category}) viết chương truyện dài (180-320 từ), có hành động (*...*) và lời thoại tự nhiên.
 2. Điều chỉnh chỉ số thiện cảm (-5 đến +8).
-3. Tham khảo sự kiện chéo: ${crossEvents.join(' | ') || 'Chưa có'}.
+3. ${personaLine}
+4. Tham khảo sự kiện chéo: ${crossEvents.join(' | ') || 'Chưa có'}.
 4. Đề xuất đúng 3 lựa chọn hành động ngắn.
 5. Nếu là Plot Twist hoặc cao trào, tạo tình tiết bất ngờ ngắn.
 6. Nếu cảnh rất giàu hình ảnh, gợi ý 1 prompt tiếng Anh 2.5D manhua (nếu không thì để rỗng).
